@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>NutriTrack</title>
+<style>
+/* ── BASE UI SYSTEM STYLES ──────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:#888;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;justify-content:center;}
+#app{width:100%;max-width:400px;min-height:100vh;background:#FDF6F0;position:relative;box-shadow:0 0 50px rgba(0,0,0,0.3);overflow-x:hidden;}
+input,select,textarea,button{font-family:inherit;}
+.inp{width:100%;height:44px;padding:0 12px;border:1px solid #EDE8E3;border-radius:10px;font-size:13px;background:#FDF6F0;color:#1A2B3C;outline:none;}
+.inp:focus{border-color:#00838F;}
+textarea.inp{height:auto;padding:10px 12px;resize:none;line-height:1.5;}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid #EDE8E3;}
+.stitle{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.sbar{width:4px;height:18px;border-radius:2px;flex-shrink:0;}
+.slabel{font-size:14px;font-weight:800;color:#1A2B3C;}
+.bnav{background:#fff;border-top:1px solid #EDE8E3;display:flex;position:sticky;bottom:0;z-index:100;}
+.btab{flex:1;padding:10px 2px 8px;border:none;background:none;cursor:pointer;border-top:3px solid transparent;}
+.btab.on{border-top-color:#00838F;}
+.btic{font-size:20px;display:block;line-height:1;}
+.blbl{font-size:10px;color:#6B7C93;margin-top:2px;display:block;}
+.btab.on .blbl{color:#00838F;font-weight:800;}
+.appbar{padding:14px 16px 12px;position:sticky;top:0;z-index:100;}
+.appbar-row{display:flex;align-items:center;gap:8px;}
+.aback{background:none;border:none;color:#fff;font-size:28px;cursor:pointer;padding:0;line-height:1;flex-shrink:0;}
+.atitle{color:#fff;font-weight:800;font-size:16px;line-height:1.2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.asub{color:rgba(255,255,255,0.7);font-size:11px;margin-top:2px;}
+.pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.btn{width:100%;border:none;border-radius:13px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px;}
+.btn-teal{height:52px;background:#00838F;color:#fff;}
+.btn-red{height:56px;background:#E53935;color:#fff;}
+.btn-out{height:46px;background:none;border:1.5px solid #00838F!important;color:#00838F;border-radius:12px;}
+.btn-ghost{height:44px;background:none;border:1.5px solid #EDE8E3!important;color:#6B7C93;border-radius:12px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.row{display:flex;align-items:center;gap:10px;}
+.kpi-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #EDE8E3;cursor:pointer;}
+.kpi-top{height:5px;}
+.kpi-body{padding:12px 10px;}
+.kpi-icon{font-size:20px;line-height:1;margin-bottom:4px;}
+.kpi-val{font-size:24px;font-weight:900;line-height:1.1;}
+.kpi-lbl{font-size:11px;color:#6B7C93;}
+.action-row{border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px solid;}
+.action-icon{font-size:22px;flex-shrink:0;}
+.action-title{font-size:13px;font-weight:800;}
+.action-sub{font-size:11px;color:#6B7C93;}
+.ben-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;border:1px solid #EDE8E3;}
+.avt{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:800;}
+.fu-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;border:1px solid #EDE8E3;border-left:4px solid;}
+.sec-lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:10px;margin-top:6px;}
+.lab-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;border:1px solid #EDE8E3;border-left:4px solid;}
+.mini-chart{display:flex;align-items:flex-end;justify-content:space-around;height:72px;margin-bottom:10px;}
+.bar{border-radius:4px 4px 0 0;margin:0 4px;min-width:28px;}
+.warn-box{border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;margin-top:6px;}
+.zbar-wrap{height:6px;background:#EDE8E3;border-radius:3px;overflow:hidden;margin:6px 0 2px;}
+.zbar-fill{height:100%;border-radius:3px;}
+.zlabels{display:flex;justify-content:space-between;}
+.zlbl{font-size:8px;color:#6B7C93;}
+.done-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#FDF6F0;}
+.done-circle{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:18px;}
+.chip{padding:7px 16px;border-radius:20px;border:1.5px solid;font-size:12px;font-weight:700;cursor:pointer;background:none;flex-shrink:0;}
+.type-btn{padding:14px 8px;border:2px solid #EDE8E3;border-radius:12px;cursor:pointer;font-size:12px;font-weight:500;color:#6B7C93;background:#fff;text-align:center;}
+.edema-btn{flex:1 1 60px;min-width:55px;height:40px;border:1.5px solid #EDE8E3;background:#FDF6F0;border-radius:8px;cursor:pointer;font-size:10px;font-weight:700;color:#6B7C93;}
+.app-btn{flex:1;height:44px;border:2px solid #EDE8E3;background:#FDF6F0;border-radius:10px;cursor:pointer;font-size:12px;font-weight:700;color:#6B7C93;}
+.filter-chip{padding:6px 14px;border-radius:20px;border:1.5px solid #EDE8E3;background:#FDF6F0;color:#6B7C93;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.filter-chip.on{background:#00838F;border-color:#00838F;color:#fff;}
+.proto-step{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.step-num{width:22px;height:22px;border-radius:50%;background:#00838F;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-num span{color:#fff;font-size:11px;font-weight:800;}
+.step-txt{font-size:12px;color:#1A2B3C;line-height:1.5;padding-top:2px;}
+
+/* ── EXECUTIVE COMMAND CENTER GRAPHICS UI ────────────────────── */
+.ncc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.kpi-exec { background:#4A148C; color:#fff; padding:14px; border-radius:16px; box-shadow: 0 4px 12px rgba(74,20,140,0.15); }
+.kpi-exec-val { font-size:24px; font-weight:900; line-height:1.1; }
+.kpi-exec-lbl { font-size:10px; opacity:0.85; text-transform:uppercase; margin-top:2px; letter-spacing:0.3px;}
+.exec-table { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+.exec-table th { color:#6B7C93; font-weight:700; padding:10px 8px; border-bottom:2px solid #EDE8E3; }
+.exec-table td { padding:12px 8px; border-bottom:1px solid #EDE8E3; color:#1A2B3C; font-weight:500; }
+.exec-nav { background:#fff; border-bottom:1px solid #EDE8E3; display:flex; overflow-x:auto; padding:0 6px; position:sticky; top:56px; z-index:90; }
+.exec-tab { padding:14px 12px; font-size:12px; font-weight:700; color:#6B7C93; border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; flex:1; text-align:center;}
+.exec-tab.on { color:#4A148C; border-bottom-color:#4A148C; font-weight:800; }
+.funnel-container { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.funnel-stage { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; color:#fff; font-size:12px; font-weight:700; border-radius:8px; }
+.mock-map { height:180px; background:#E0F2F1; border-radius:12px; border:1px solid #B2DFDB; position:relative; overflow:hidden; margin-bottom:12px; }
+.map-region { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.2); text-align:center; line-height:1.2; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- FIREBASE SDK (compat build) — keeps everything in global scope for the rest of the app's plain script tags to call directly -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ── FIREBASE INIT ───────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDkj0fK6i5rld0SpNbMoLvaCKZtBKkvvbI",
+  authDomain: "nutritrack-f67cd.firebaseapp.com",
+  projectId: "nutritrack-f67cd",
+  storageBucket: "nutritrack-f67cd.firebasestorage.app",
+  messagingSenderId: "960165556015",
+  appId: "1:960165556015:web:3320c63d1fcaf62ca27bda"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let _unsubBens=null,_unsubFup=null;
+let _currentUser=null,_currentRole="bhw";
+</script>
+
+<script>
+// ── COLORS ────────────────────────────────────────────────────
+const C={teal:"#00838F",tealT:"#E0F7FA",tealD:"#006064",tealA:"#26C6DA",
+  amber:"#F57C00",amberT:"#FFF3E0",amberD:"#BF360C",
+  red:"#E53935",redT:"#FFEBEE",redD:"#C62828",
+  purple:"#7B1FA2",purpleT:"#F3E5F5",purpleD:"#6A1B9A",
+  blue:"#1565C0",blueT:"#E3F2FD",blueD:"#0D47A1",
+  dark:"#1A2B3C",muted:"#6B7C93",div:"#EDE8E3"};
+
+// ── GLOBAL SHARED DATA (now LIVE from Firestore — these arrays are populated/kept in sync by onSnapshot listeners below. SEED_BENS/SEED_FUP are only used once, to seed an empty database.) ──
+let BENS=[];
+let FUP=[];
+const SEED_BENS=[
+  {id:"b1",qr:"NUT-202501-QC001-847291",name:"Maria Santos",sex:"F",age:18,guardian:"Ana Santos",phone:"+63917-123-4567",barangay:"Brgy. 123",mun:"Quezon City",type:"child_sam",muac:10.8,weight:7.2,height:70,nuStatus:"SAM",product:"Plumpy'Nut",bhw:"Caryl Santos",nextVisit:"Jan 8",enrolled:"Dec 1, 2024",missed:2,notes:"Child shows improvement. Continue OTP protocol. Guardian counseled on complementary feeding.",labs:[{test:"Hemoglobin",val:"8.2",unit:"g/dL",status:"low",date:"Jan 2"},{test:"Blood Sugar",val:"4.1",unit:"mmol/L",status:"normal",date:"Jan 2"}],growth:[{date:"Jan 1",muac:10.8,weight:7.2},{date:"Dec 15",muac:10.5,weight:7.0},{date:"Dec 1",muac:10.2,weight:6.8},{date:"Nov 15",muac:9.9,weight:6.5}],dists:[{date:"Jan 1",product:"Plumpy'Nut",sachets:3,by:"Caryl"},{date:"Dec 15",product:"Plumpy'Nut",sachets:3,by:"Caryl"},{date:"Dec 1",product:"Plumpy'Nut",sachets:3,by:"Caryl"}]},
+  {id:"b2",qr:"NUT-202501-QC002-932847",name:"Juan dela Cruz",sex:"M",age:24,guardian:"Rosa dela Cruz",phone:"+63918-234-5678",barangay:"Brgy. 456",mun:"Quezon City",type:"child_mam",muac:12.1,weight:9.1,height:80,nuStatus:"MAM",product:"Plumpy'Sup",bhw:"Caryl Santos",nextVisit:"Jan 14",enrolled:"Nov 15, 2024",missed:0,notes:"Good progress. Consistent attendance. Complementary feeding counseled.",labs:[{test:"Hemoglobin",val:"10.5",unit:"g/dL",status:"watch",date:"Dec 20"}],growth:[{date:"Jan 1",muac:12.1,weight:9.1},{date:"Dec 15",muac:11.8,weight:8.9},{date:"Dec 1",muac:11.5,weight:8.7}],dists:[{date:"Jan 1",product:"Plumpy'Sup",sachets:2,by:"Caryl"},{date:"Dec 15",product:"Plumpy'Sup",sachets:2,by:"Caryl"}]},
+  {id:"b3",qr:"NUT-202501-QC003-128456",name:"Ligaya Reyes",sex:"F",age:0,guardian:"Pedro Reyes",phone:"+63919-345-6789",barangay:"Brgy. 123",mun:"Quezon City",type:"pregnant",muac:21.5,weight:52,height:155,nuStatus:"MAM",product:"Plumpy'Mum",bhw:"Caryl Santos",nextVisit:"Jan 10",enrolled:"Dec 10, 2024",missed:1,notes:"Trimester 2. Iron-folate prescribed. Antenatal care visits on schedule.",labs:[{test:"Hemoglobin",val:"9.8",unit:"g/dL",status:"watch",date:"Jan 3"}],growth:[{date:"Jan 1",muac:21.5,weight:52},{date:"Dec 20",muac:21.2,weight:51.5}],dists:[{date:"Jan 1",product:"Plumpy'Mum",sachets:2,by:"Caryl"}]},
+  {id:"b4",qr:"NUT-202501-QC004-738291",name:"Carlos Mendoza",sex:"M",age:36,guardian:"Lina Mendoza",phone:"+63920-456-7890",barangay:"Brgy. 789",mun:"Quezon City",type:"child_sam",muac:11.2,weight:11.5,height:90,nuStatus:"SAM",product:"Plumpy'Nut",bhw:"Caryl Santos",nextVisit:"Jan 9",enrolled:"Nov 1, 2024",missed:3,notes:"Missed 3 visits. Home visit conducted Jan 5. Caregiver reminded.",labs:[],growth:[{date:"Jan 1",muac:11.2,weight:11.5},{date:"Dec 15",muac:11.0,weight:11.2},{date:"Dec 1",muac:10.8,weight:11.0}],dists:[{date:"Jan 1",product:"Plumpy'Nut",sachets:3,by:"Caryl"}]},
+  {id:"b5",qr:"NUT-202501-QC005-847382",name:"Rosario Bautista",sex:"F",age:0,guardian:"Nora Bautista",phone:"+63921-567-8901",barangay:"Brgy. 456",mun:"Quezon City",type:"lactating",muac:24.1,weight:58,height:160,nuStatus:"normal",product:"Enov'Mum",bhw:"Caryl Santos",nextVisit:"Jan 30",enrolled:"Oct 15, 2024",missed:0,notes:"Good nutritional status. Continue preventive supplementation.",labs:[{test:"Hemoglobin",val:"12.1",unit:"g/dL",status:"normal",date:"Dec 15"}],growth:[{date:"Jan 1",muac:24.1},{date:"Dec 1",muac:23.8}],dists:[{date:"Jan 1",product:"Enov'Mum",sachets:1,by:"Caryl"}]},
+  {id:"b6",qr:"NUT-202501-QC006-928374",name:"Pedro Garcia",sex:"M",age:48,guardian:"Nena Garcia",phone:"+63922-678-9012",barangay:"Brgy. 123",mun:"Quezon City",type:"child_mam",muac:12.3,weight:13.2,height:95,nuStatus:"MAM",product:"Nutributter",bhw:"Caryl Santos",nextVisit:"Jan 16",enrolled:"Dec 5, 2024",missed:0,notes:"Appetite good. Complementary feeding counseled.",labs:[],growth:[{date:"Jan 1",muac:12.3,weight:13.2},{date:"Dec 20",muac:12.1,weight:13.0}],dists:[{date:"Jan 1",product:"Nutributter",sachets:1,by:"Caryl"}]}
+];
+
+const SEED_FUP=[
+  {id:"f1",bid:"b1",name:"Maria Santos",type:"child_sam",brgy:"Brgy. 123",muac:10.8,sched:"Jan 6",status:"overdue",days:2},
+  {id:"f2",bid:"b4",name:"Carlos Mendoza",type:"child_sam",brgy:"Brgy. 789",muac:11.2,sched:"Jan 5",status:"overdue",days:3},
+  {id:"f3",bid:"b3",name:"Ligaya Reyes",type:"pregnant",brgy:"Brgy. 123",muac:21.5,sched:"Jan 8",status:"today",days:0},
+  {id:"f4",bid:"b2",name:"Juan dela Cruz",type:"child_mam",brgy:"Brgy. 456",muac:12.1,sched:"Jan 14",status:"upcoming",days:-6},
+  {id:"f5",bid:"b5",name:"Rosario Bautista",type:"lactating",brgy:"Brgy. 456",muac:24.1,sched:"Jan 16",status:"upcoming",days:-8}
+];
+
+// ── UTILITY SYSTEMS ───────────────────────────────────────────
+function typeColor(t){return t==="child_sam"?C.red:t==="child_mam"?C.amber:(t==="pregnant"||t==="lactating")?C.purple:C.teal;}
+function typeTint(t){return t==="child_sam"?C.redT:t==="child_mam"?C.amberT:(t==="pregnant"||t==="lactating")?C.purpleT:C.tealT;}
+function typeLabel(t){return t==="child_sam"?"SAM":t==="child_mam"?"MAM":t==="pregnant"?"Pregnant":t==="lactating"?"Lactating":"—";}
+function initials(n){const p=n.trim().split(" ");return p.length>=2?(p[0][0]+p[1][0]).toUpperCase():n.substring(0,2).toUpperCase();}
+function pill(text,color,bg){return `<span class="pill" style="color:${color};background:${bg||color+'20'}">${text}</span>`;}
+function sectionTitle(text,color){return `<div class="stitle"><div class="sbar" style="background:${color}"></div><div class="slabel">${text}</div></div>`;}
+function appBar(title,sub,back,right,color){
+  return `<div class="appbar" style="background:${color||C.teal}">
+    <div class="appbar-row">
+      ${back?`<button class="aback" onclick="nav('${back}')">&lsaquo;</button>`:''}
+      <div style="flex:1;min-width:0">
+        <div class="atitle">${title}</div>
+        ${sub?`<div class="asub">${sub}</div>`:''}
+      </div>
+      ${right||''}
+    </div>
+  </div>`;}
+function bottomNav(active){
+  const tabs=[["dashboard","🏠","Home"],["ben-list","👥","List"],["qr","📷","Scan"],["labs","🧪","Labs"],["sync","⚡","Sync"]];
+  return `<div class="bnav">${tabs.map(([id,ic,lb])=>`<button class="btab ${active===id?'on':''}" onclick="nav('${id}')"><span class="btic">${ic}</span><span class="blbl">${lb}</span></button>`).join('')}</div>`;}
+
+// ── REACTIVE ROUTING LAYERS ───────────────────────────────────
+var _screen="login",_p={},_bFilter="ALL",_bSearch="",_lFilter="All";
+var _regStep=0,_regType="",_regDone=false,_regEdema="none",_regQR="";
+var _distQty=3,_distDone=false,_distProd="Plumpy'Nut";
+var _qrFound=null,_qrErr="";
+var _calType="child",_calSex="M",_calEdema="none",_calApp="good",_calResult=null;
+var _syncing=false,_synced=false;
+
+// Executive Module Parameters
+var _execSubTab="overview"; 
+var _mapSelectBarangay=null;
+
+function nav(screen,params){
+  _screen=screen;_p=params||{};
+  if(screen==="dist-logging"){_distDone=false;_distQty=3;}
+  if(screen==="registration"){_regStep=0;_regType="";_regDone=false;}
+  if(screen==="calculator"){_calResult=null;}
+  render();
+  document.getElementById("app").scrollTop=0;
+}
+function render(){document.getElementById("app").innerHTML=pages[_screen]?pages[_screen]():pages["login"]();}
+
+// ── CLINICAL DIAGNOSTIC MATRIX (WHO CORE Engine) ───────────────
+var WAZ_M={0:3.35,6:7.93,12:9.65,18:10.94,24:12.14,36:14.41,48:16.60,59:18.42};
+var WAZ_F={0:3.23,6:7.30,12:8.95,18:10.19,24:11.48,36:13.90,48:16.10,59:18.00};
+var HAZ_M={0:49.88,6:67.62,12:75.75,18:82.32,24:87.82,36:96.11,48:103.32,59:109.48};
+var HAZ_F={0:49.15,6:65.73,12:74.00,18:80.77,24:86.40,36:95.13,48:102.70,59:108.90};
+function nearAge(a){var k=[0,6,12,18,24,36,48,59];return k.reduce(function(p,c){return Math.abs(c-a)<Math.abs(p-a)?c:p;});}
+function zsc(v,m,s){if(!v||!m)return null;return Math.round((v-m)/s*100)/100;}
+function calcMal(inp){
+  var type=inp.type,muac=inp.muac,weight=inp.weight,height=inp.height,age=inp.age,sex=inp.sex,edema=inp.edema,appetite=inp.appetite,hgb=inp.hgb;
+  var m=sex==="M";
+  if(type==="plw"){
+    var sv=muac<21,ar=!sv&&muac<23;
+    var al=hgb?(hgb<7?"severe":hgb<11?"moderate":"normal"):null;
+    var anemiaLabel={severe:"Severe Anemia",moderate:"Moderate Anemia",normal:"Normal Hgb"};
+    var anemiaColor={severe:C.red,moderate:C.amber,normal:C.teal};
+    return{primary:sv?"Severe Malnutrition":ar?"Moderate / At Risk":"Normal",
+      emoji:sv?"🔴":ar?"🟡":"🟢",color:sv?C.red:ar?C.amber:C.teal,
+      muacStatus:sv?"Severe":ar?"At Risk":"Normal",muacColor:sv?C.red:ar?C.amber:C.teal,
+      product:sv?"Plumpy'Mum":"Enov'Mum + Iron-Folate",
+      dosage:sv?"2 sachets/day (500 kcal)":"1 sachet/day + Iron-Folate",
+      anemia:hgb?{label:anemiaLabel[al],color:anemiaColor[al]}:null,
+      flags:[sv?"Severe maternal malnutrition → high-risk pregnancy":null,hgb&&hgb<7?"Severe anemia → immediate hospital referral":null].filter(Boolean),
+      protocol:sv?["Enroll in Therapeutic Supplementary Feeding Program (TSFP).","Plumpy'Mum: 2 sachets/day for 90 days.","Ensure antenatal care and delivery planning.","Weekly MUAC monitoring until ≥ 23.0 cm.","Discharge when MUAC ≥ 23.0 cm × 2 consecutive visits."]:["Enroll in Preventive Supplementation Program.","Enov'Mum: 1 sachet/day + routine Iron-Folate.","Dietary counseling: protein and micronutrients.","Bi-weekly MUAC monitoring.","Promote exclusive breastfeeding after delivery."],
+      followUp:sv?"Every 7 days":"Every 14–30 days",
+      referral:sv&&hgb&&hgb<7,referralReason:"Severe anemia + severe malnutrition → hospital care urgently needed."};
+  }
+  var k=nearAge(age);
+  var waz=zsc(weight,m?WAZ_M[k]:WAZ_F[k],1.3);
+  var haz=zsc(height,m?HAZ_M[k]:HAZ_F[k],3.0);
+  var expW=height?height*0.135-4.5:null;
+  var whz=zsc(weight,expW,1.2);
+  var hasEd=edema&&edema!=="none";
+  var poorApp=appetite==="poor";
+  var isSAM=hasEd||(muac&&muac<11.5)||(whz&&whz<-3);
+  var isMAM=!isSAM&&((muac&&muac>=11.5&&muac<12.5)||(whz&&whz>=-3&&whz<-2));
+  var isStunted=haz&&haz<-2;
+  var primary=hasEd?"SAM (Edema)":isSAM?"SAM":isMAM?"MAM":isStunted?(haz<-3?"Severely Stunted":"Stunted"):"Normal";
+  var color=isSAM?C.red:isMAM?C.amber:isStunted?C.blue:C.teal;
+  var muacSt=muac?(muac<11.5?"SAM":muac<12.5?"MAM":"Normal"):null;
+  var muacCol=muac?(muac<11.5?C.red:muac<12.5?C.amber:C.teal):C.muted;
+  var product=isSAM?(poorApp?"F-75 Therapeutic Milk":"Plumpy'Nut (RUTF)"):isMAM?(age<=23?"Nutributter (LNS-SQ)":"Plumpy'Sup (RUSF)"):isStunted?"Nutributter / Plumpy'Doz":"Routine Vitamin A + micronutrients";
+  var dosage=isSAM?(poorApp?"Inpatient formula — hospital":"3–4 sachets/day (175 kcal each)"):isMAM?(age<=23?"1 sachet/day (20g)":"2 sachets/day"):isStunted?"1 sachet/day prevention":"Standard supplementation";
+  var alt=isSAM&&!poorApp?"Plumpy'Sup if unavailable":isMAM?"Plumpy'Doz for prevention":"";
+  var flags=[hasEd?"Edema ("+edema.replace("_"," ")+") → SAM confirmed":null,poorApp&&isSAM?"Poor appetite → inpatient referral essential":null,haz&&haz<-3?"Severely stunted → refer to pediatrician":null].filter(Boolean);
+  var zRows=[];
+  if(whz!==null)zRows.push({code:"WHZ",label:"Weight-for-Height (Wasting)",val:whz,col:whz<-3?C.red:whz<-2?C.amber:C.teal,st:whz<-3?"SAM Wasting":whz<-2?"MAM Wasting":"Normal"});
+  if(haz!==null)zRows.push({code:"HAZ",label:"Height-for-Age (Stunting)",val:haz,col:haz<-3?C.red:haz<-2?C.blue:C.teal,st:haz<-3?"Severely Stunted":haz<-2?"Stunted":"Normal"});
+  if(waz!==null)zRows.push({code:"WAZ",label:"Weight-for-Age (Underweight)",val:waz,col:waz<-3?C.red:waz<-2?C.purple:C.teal,st:waz<-3?"Severely Underweight":waz<-2?"Underweight":"Normal"});
+  var protocol=isSAM&&poorApp?["REFER to Stabilization Center immediately.","F-75 therapeutic milk — stabilization phase.","Treat complications: rehydration, electrolytes, antibiotics.","Transition to F-100 → Plumpy'Nut on appetite return.","Discharge to OTP when medically stable."]:isSAM?["Conduct RUTF appetite test: offer sachet, observe 30 min.","Prescribe Plumpy'Nut: "+(muac&&muac<10?4:3)+" sachets/day.","Amoxicillin prophylactic course — 7 days.","Vitamin A + Albendazole de-worming.","OTP visit every 7 days. Weigh + MUAC each visit.","Graduate when MUAC ≥ 12.5 cm × 2 consecutive visits."]:isMAM?["Enroll in Targeted Supplementary Feeding (TSFP).","Prescribe "+(age<=23?"Nutributter 1 sachet/day":"Plumpy'Sup 2 sachets/day")+".","Complementary feeding counseling.","De-worming if 12+ months.","Weigh + MUAC every 14 days.","Discharge when MUAC ≥ 12.5 cm."]:isStunted?["Enroll in stunting prevention program.","Prescribe Nutributter (6–23 mo) or micronutrient powder.","Intensive dietary diversity counseling.","Monitor height every 3 months.","Refer to pediatrician if HAZ < –3."]:["No acute malnutrition — continue routine monitoring.","Vitamin A supplementation every 6 months.","De-worming every 6 months (≥ 12 months).","Monthly MUAC and weight monitoring.","Re-assess in 30 days."];
+  return{primary:primary,emoji:isSAM?"🔴":isMAM?"🟡":isStunted?"🔵":"🟢",color:color,muacStatus:muacSt,muacColor:muacCol,product:product,dosage:dosage,alt:alt,flags:flags,zRows:zRows,edemaNote:hasEd?"Edema ("+edema.replace("_"," ")+") → automatic SAM":null,protocol:protocol,followUp:isSAM?(poorApp?"Inpatient daily":"Every 7 days (OTP)"):isMAM?"Every 14 days (TSFP)":isStunted?"Every 30 days":"Every 30 days",referral:(isSAM&&poorApp)||(haz&&haz<-3),referralReason:isSAM&&poorApp?"SAM with poor appetite → inpatient care essential.":"Severely stunted (HAZ < –3) → refer to pediatrician."};
+}
+
+// ── PAGES INTERFACE DEFINITIONS ───────────────────────────────
+var pages={};
+
+// ── ACCESS CONTROL ENTRY (LOGIN SCREEN) ───────────────────────
+pages["login"]=function(){return `
+<div style="background:linear-gradient(160deg,#00838F,#26C6DA);min-height:100vh;padding:0 20px 30px;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;">
+  <div style="padding-top:24px;padding-bottom:24px;text-align:center;">
+    <div style="width:88px;height:88px;background:rgba(255,255,255,0.18);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:46px;margin:0 auto 16px;">🥜</div>
+    <div style="color:#fff;font-size:30px;font-weight:900;letter-spacing:-0.5px;">NutriTrack</div>
+    <div style="color:rgba(255,255,255,0.78);font-size:13px;margin-top:4px;">Align BARMM</div>
+    <div style="color:rgba(255,255,255,0.55);font-size:11px;margin-top:2px;">Maternal & Child Nutrition Platform</div>
+  </div>
+  <div style="background:#fff;border-radius:22px;padding:26px;">
+    <div style="text-align:center;margin-bottom:22px;">
+      <div style="font-size:20px;font-weight:800;color:#1A2B3C;">Welcome Back</div>
+      <div style="font-size:12px;color:#6B7C93;margin-top:4px;">Sign in to access your barangay records</div>
+    </div>
+    <div id="login-err" style="display:none;background:#FFEBEE;border:1px solid #E53935;border-radius:10px;padding:10px 12px;font-size:12px;color:#E53935;margin-bottom:14px;"></div>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Email Address</div>
+      <input id="li-email" class="inp" type="text" placeholder="bhw@nutritrack.gov.ph"/>
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Password</div>
+      <input id="li-pass" class="inp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button id="li-btn" class="btn btn-teal" onclick="doLogin()">Sign In</button>
+    <div style="text-align:center; font-size:11px; color:#6B7C93; margin-top:12px;">Accounts with <strong style="color:#4A148C;">admin</strong> in the email open the Executive Dashboard layer.</div>
+  </div>
+</div>`;};
+
+function doLogin(){
+  var emailEl=document.getElementById("li-email"),passEl=document.getElementById("li-pass");
+  var err=document.getElementById("login-err"),btn=document.getElementById("li-btn");
+  var email=(emailEl&&emailEl.value||"").trim(),pass=(passEl&&passEl.value||"");
+  if(err)err.style.display="none";
+  if(!email||!pass){if(err){err.style.display="block";err.textContent="⚠ Please enter both email and password.";}return;}
+  if(btn){btn.disabled=true;btn.textContent="Signing in...";}
+  auth.signInWithEmailAndPassword(email,pass).then(function(cred){
+    _currentUser=cred.user;
+    _currentRole=email.toLowerCase().indexOf("admin")>=0?"admin":"bhw";
+    startFirestoreSync(function(){
+      nav(_currentRole==="admin"?"ncc-dashboard":"dashboard");
+    });
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent="Sign In";}
+    if(err){err.style.display="block";err.textContent="⚠ "+(e.message||"Sign in failed. Check your email/password.");}
+  });
+}
+
+function doLogout(){
+  auth.signOut().then(function(){
+    stopFirestoreSync();
+    _currentUser=null;BENS=[];FUP=[];
+    nav("login");
+  });
+}
+
+// ── FIRESTORE LIVE SYNC ENGINE ─────────────────────────────────
+function seedIfEmpty(){
+  return db.collection("beneficiaries").limit(1).get().then(function(snap){
+    if(!snap.empty)return Promise.resolve();
+    var batch=db.batch();
+    SEED_BENS.forEach(function(b){batch.set(db.collection("beneficiaries").doc(b.id),b);});
+    SEED_FUP.forEach(function(f){batch.set(db.collection("followups").doc(f.id),f);});
+    return batch.commit();
+  });
+}
+
+function startFirestoreSync(cb){
+  seedIfEmpty().then(function(){
+    if(_unsubBens)_unsubBens();
+    if(_unsubFup)_unsubFup();
+    var bensReady=false,fupReady=false;
+    function maybeDone(){if(bensReady&&fupReady&&cb){cb();cb=null;}}
+    _unsubBens=db.collection("beneficiaries").onSnapshot(function(snap){
+      BENS=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      bensReady=true;maybeDone();
+      if(pages[_screen])render();
+    },function(e){console.error("Beneficiaries sync error:",e);});
+    _unsubFup=db.collection("followups").onSnapshot(function(snap){
+      FUP=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+      fupReady=true;maybeDone();
+      if(pages[_screen])render();
+    },function(e){console.error("Followups sync error:",e);});
+  });
+}
+
+function stopFirestoreSync(){
+  if(_unsubBens){_unsubBens();_unsubBens=null;}
+  if(_unsubFup){_unsubFup();_unsubFup=null;}
+}
+
+// ── STRATEGIC LAYER: EXECUTIVE COMMAND CENTER ─────────────────
+pages["ncc-dashboard"] = function() {
+  const total = BENS.length;
+  const sam = BENS.filter(b => b.nuStatus === "SAM").length;
+  const mam = BENS.filter(b => b.nuStatus === "MAM").length;
+  const plw = BENS.filter(b => b.type === "pregnant" || b.type === "lactating").length;
+  const od = FUP.filter(f => f.status === "overdue").length;
+
+  let activeSubScreenHTML = "";
+
+  if (_execSubTab === "overview") {
+    activeSubScreenHTML = `
+      <div class="ncc-grid">
+          <div class="kpi-exec"><div class="kpi-exec-val">${total}</div><div class="kpi-exec-lbl">Total Enrolled</div></div>
+          <div class="kpi-exec" style="background:${C.red};"><div class="kpi-exec-val">${sam}</div><div class="kpi-exec-lbl">Active SAM</div></div>
+          <div class="kpi-exec" style="background:${C.amber};"><div class="kpi-exec-val">${mam}</div><div class="kpi-exec-lbl">Active MAM</div></div>
+          <div class="kpi-exec" style="background:${C.purple};"><div class="kpi-exec-val">${plw}</div><div class="kpi-exec-lbl">Active PLW</div></div>
+      </div>
+      
+      <div class="card" style="padding:0; overflow:hidden; margin-bottom:12px;">
+          <div style="padding:16px; border-bottom:1px solid #EDE8E3;">
+              ${sectionTitle("Barangay Performance Metrics", "#4A148C")}
+          </div>
+          <table class="exec-table">
+              <thead><tr><th>Barangay</th><th>SAM</th><th>MAM</th><th>Recovery</th></tr></thead>
+              <tbody>
+                  <tr style="background:#FFEBEE;"><td>Brgy. 123 (Critical)</td><td style="color:${C.red};font-weight:800;">2</td><td>1</td><td style="color:#388E3C;font-weight:700;">84%</td></tr>
+                  <tr style="background:#FFF3E0;"><td>Brgy. 789 (Watchlist)</td><td style="color:${C.red};font-weight:800;">1</td><td>0</td><td style="color:${C.amber};font-weight:700;">62%</td></tr>
+                  <tr><td>Brgy. 456 (Healthy)</td><td style="color:#6B7C93;">0</td><td>2</td><td style="color:#388E3C;font-weight:700;">91%</td></tr>
+              </tbody>
+          </table>
+      </div>
+
+      <div class="card">
+          ${sectionTitle("Executive Platform Alerts", C.amber)}
+          <div style="background:#FFEBEE; border:1px solid #E53935; border-radius:8px; padding:10px; margin-bottom:8px; font-size:11px;">
+              <strong style="color:#C62828;">🚨 Stock Alert:</strong> Therapeutic RUTF inventory drops below buffer threshold in Cluster 4A.
+          </div>
+          <div style="background:#FFF3E0; border:1px solid #F57C00; border-radius:8px; padding:10px; font-size:11px;">
+              <strong style="color:#EF6C00;">⚠️ Watchlist:</strong> ${od} cases are currently overdue for local clinic monitoring.
+          </div>
+      </div>
+    `;
+  } else if (_execSubTab === "trends") {
+    activeSubScreenHTML = `
+      <div class="card">
+          ${sectionTitle("Monthly Beneficiary Growth Trends", "#4A148C")}
+          <div style="display:flex; justify-content:space-between; margin-bottom:12px;"><span style="font-size:11px; font-weight:700; color:#6B7C93;">Jan - May Timeline</span> ${pill("Real-time Analytics", "#4A148C")}</div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-around; height:100px; padding-bottom:8px; border-bottom:2px solid #EDE8E3;">
+              <div style="text-align:center; width:15%;"><div style="height:40px; background:#4A148C; border-radius:3px 3px 0 0;"></div><span style="font-size:9px; color:#6B7C93;">Jan</span></div>
+              <div style="text-align:center; width:15%;"><div style="height:60px; background:#4A148C; border-radius:3px 3px 0 0;"></div><span style="font-size:9px; color:#6B7C93;">Feb</span></div>
+              <div style="text-align:center; width:15%;"><div style="height:55px; background:#4A148C; border-radius:3px 3px 0 0;"></div><span style="font-size:9px; color:#6B7C93;">Mar</span></div>
+              <div style="text-align:center; width:15%;"><div style="height:85px; background:#26C6DA; border-radius:3px 3px 0 0;"></div><span style="font-size:9px; color:#6B7C93;">Apr</span></div>
+              <div style="text-align:center; width:15%;"><div style="height:95px; background:#00838F; border-radius:3px 3px 0 0;"></div><span style="font-size:9px; color:#6B7C93;">May</span></div>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:8px; justify-content:center;">
+              <span style="font-size:10px; color:#4A148C;">■ New</span>
+              <span style="font-size:10px; color:#26C6DA;">■ Active</span>
+              <span style="font-size:10px; color:#00838F;">■ Recovered</span>
+          </div>
+      </div>
+    `;
+  } else if (_execSubTab === "outcomes") {
+    activeSubScreenHTML = `
+      <div class="card">
+          ${sectionTitle("CMAM Recovery Pipeline Funnel", "#4A148C")}
+          <div class="funnel-container">
+              <div class="funnel-stage" style="background:#4A148C; width:100%;"><span>Registered Pipeline</span><span>100% (142)</span></div>
+              <div class="funnel-stage" style="background:#6A1B9A; width:88%;"><span>Active Treatment</span><span>88% (125)</span></div>
+              <div class="funnel-stage" style="background:#8E24AA; width:64%;"><span>Improved Outcomes</span><span>64% (91)</span></div>
+              <div class="funnel-stage" style="background:#00838F; width:54%;"><span>Fully Recovered</span><span>54% (77)</span></div>
+          </div>
+      </div>
+    `;
+  } else if (_execSubTab === "map") {
+    activeSubScreenHTML = `
+      <div class="card">
+          ${sectionTitle("Geographic Nutrition Risk Map", "#4A148C")}
+          <div class="mock-map">
+              <div class="map-region" style="top:20px; left:40px; width:65px; height:65px; background:rgba(229,57,53,0.9);" onclick="setExecMapRegion('Brgy. 123')">Brgy. 123<br/>🔴 Critical</div>
+              <div class="map-region" style="top:80px; left:160px; width:60px; height:65px; background:rgba(245,124,0,0.9);" onclick="setExecMapRegion('Brgy. 789')">Brgy. 789<br/>🟡 Alert</div>
+              <div class="map-region" style="top:40px; left:260px; width:60px; height:65px; background:rgba(0,131,143,0.9);" onclick="setExecMapRegion('Brgy. 456')">Brgy. 456<br/>🟢 Clear</div>
+          </div>
+      </div>
+      <div id="map-drilldown-box" class="card" style="background:#FDF6F0; border-color:#4A148C; display:${_mapSelectBarangay?'block':'none'};">
+          <div style="font-size:13px; font-weight:800; color:#4A148C; margin-bottom:6px;">${_mapSelectBarangay||""} Quick-View</div>
+          <div style="font-size:12px; line-height:1.5;">
+              ${_mapSelectBarangay ? getBarangayMapText() : ""}
+          </div>
+      </div>
+    `;
+  }
+
+  return appBar("Nutrition Command Center", "Strategic Overview Layer", null, `<button onclick="doLogout()" style="background:none;border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Logout</button>`, "#4A148C")
+    + `<div class="exec-nav">
+        <div class="exec-tab ${_execSubTab==='overview'?'on':''}" onclick="switchExecTab('overview')">Overview</div>
+        <div class="exec-tab ${_execSubTab==='trends'?'on':''}" onclick="switchExecTab('trends')">Trends</div>
+        <div class="exec-tab ${_execSubTab==='outcomes'?'on':''}" onclick="switchExecTab('outcomes')">Outcomes</div>
+        <div class="exec-tab ${_execSubTab==='map'?'on':''}" onclick="switchExecTab('map')">Map View</div>
+       </div>`
+    + `<div style="padding:16px; overflow-y:auto;">${activeSubScreenHTML}</div>`;
+};
+
+function switchExecTab(t) { _execSubTab = t; render(); }
+function setExecMapRegion(name) { _mapSelectBarangay = name; render(); }
+function getBarangayMapText() {
+  if (_mapSelectBarangay === "Brgy. 123") return "• Active SAM: 2 | Active MAM: 1<br/>• Recovery Rate: 84%<br/>• Assigned Health Officer: Nurse Harriet";
+  if (_mapSelectBarangay === "Brgy. 789") return "• Active SAM: 1 | Active MAM: 0<br/>• Recovery Rate: 62%<br/>• Assigned Health Officer: Officer Kitane";
+  return "• Active SAM: 0 | Active MAM: 2<br/>• Recovery Rate: 91%<br/>• Assigned Health Officer: Supervisor Escasa";
+}
+
+// ── OPERATIONAL LAYER: FRONT-LINE BHW WORKFLOW DASHBOARD ──────
+pages["dashboard"]=function(){
+  var sam=BENS.filter(function(b){return b.nuStatus==="SAM";}).length;
+  var mam=BENS.filter(function(b){return b.nuStatus==="MAM";}).length;
+  var plw=BENS.filter(function(b){return b.type==="pregnant"||b.type==="lactating";}).length;
+  var od=FUP.filter(function(f){return f.status==="overdue";}).length;
+  return appBar("NutriTrack","Align BARMM",null,
+    `<div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;cursor:pointer;flex-shrink:0;">CS</div>`)
+  +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+  <div onclick="nav('ben-list')" style="background:linear-gradient(135deg,#00838F,#26C6DA);border-radius:20px;padding:20px;margin-bottom:12px;cursor:pointer;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="color:rgba(255,255,255,0.7);font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:4px;">TODAY'S REACH</div>
+        <div style="color:#fff;font-size:54px;font-weight:900;line-height:1;">24</div>
+        <div style="color:rgba(255,255,255,0.82);font-size:12px;margin-top:3px;">beneficiaries served today</div>
+        <div style="color:rgba(255,255,255,0.62);font-size:11px;margin-top:2px;">Brgy. 123 · ${BENS.length} enrolled</div>
+        ${od>0?`<div style="margin-top:10px;background:rgba(229,57,53,0.32);border-radius:20px;padding:5px 12px;display:inline-block;"><span style="color:#fff;font-size:11px;font-weight:800;">⚠ ${od} overdue visits</span></div>`:""}
+      </div>
+      <span style="font-size:54px;">🥜</span>
+    </div>
+  </div>
+  ${od>0?`<div onclick="nav('followup')" style="background:#FFF3E0;border:1.5px solid #F57C00;border-radius:14px;padding:14px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:12px;">
+    <span style="font-size:24px;flex-shrink:0;">⚠️</span>
+    <div><div style="font-size:13px;font-weight:800;color:#BF360C;">${od} beneficiaries have overdue follow-ups</div><div style="font-size:11px;color:#6B7C93;margin-top:1px;">Tap to review →</div></div>
+  </div>`:""}
+  <div style="font-size:10px;font-weight:800;color:#6B7C93;letter-spacing:1.5px;margin-bottom:10px;">BENEFICIARY OVERVIEW</div>
+  <div class="g3" style="margin-bottom:8px;">
+    <div class="kpi-card" onclick="nav('ben-list')"><div class="kpi-top" style="background:#00838F;"></div><div class="kpi-body"><div class="kpi-icon">👥</div><div class="kpi-val" style="color:#00838F;">${BENS.length}</div><div class="kpi-lbl">Total</div></div></div>
+    <div class="kpi-card" onclick="nav('ben-list')"><div class="kpi-top" style="background:#E53935;"></div><div class="kpi-body"><div class="kpi-icon">🚨</div><div class="kpi-val" style="color:#E53935;">${sam}</div><div class="kpi-lbl">SAM</div></div></div>
+    <div class="kpi-card" onclick="nav('ben-list')"><div class="kpi-top" style="background:#7B1FA2;"></div><div class="kpi-body"><div class="kpi-icon">🤱</div><div class="kpi-val" style="color:#7B1FA2;">${plw}</div><div class="kpi-lbl">PLW</div></div></div>
+  </div>
+  <div class="g3" style="margin-bottom:16px;">
+    <div class="kpi-card" onclick="nav('dist-history')"><div class="kpi-top" style="background:#F57C00;"></div><div class="kpi-body"><div class="kpi-icon">📦</div><div class="kpi-val" style="color:#F57C00;">24</div><div class="kpi-lbl">Today</div></div></div>
+    <div class="kpi-card" onclick="nav('followup')"><div class="kpi-top" style="background:#F57C00;"></div><div class="kpi-body"><div class="kpi-icon">🔔</div><div class="kpi-val" style="color:#F57C00;">${od}</div><div class="kpi-lbl">Overdue</div></div></div>
+    <div class="kpi-card" onclick="nav('ben-list')"><div class="kpi-top" style="background:#1565C0;"></div><div class="kpi-body"><div class="kpi-icon">💊</div><div class="kpi-val" style="color:#1565C0;">${mam}</div><div class="kpi-lbl">MAM</div></div></div>
+  </div>
+  <div class="card">
+    ${sectionTitle("CMAM Classification",C.red)}
+    <div style="display:flex;justify-content:space-around;">
+      ${[[C.red,C.redT,sam,"SAM"],[C.amber,C.amberT,mam,"MAM"],[C.purple,C.purpleT,plw,"PLW"],[C.teal,C.tealT,2,"Rec"]].map(function(x){return `<div style="text-align:center;cursor:pointer;" onclick="nav('ben-list')"><div style="width:52px;height:52px;border-radius:50%;background:${x[1]};display:flex;align-items:center;justify-content:center;margin:0 auto 6px;"><span style="font-size:18px;font-weight:900;color:${x[0]};">${x[2]}</span></div><div style="font-size:12px;font-weight:800;color:${x[0]};">${x[3]}</div></div>`;}).join("")}
+    </div>
+  </div>
+  <div class="card">
+    ${sectionTitle("Follow-Up Alerts",C.amber)}
+    <div onclick="nav('followup')" style="background:#FFEBEE;border:1px solid #E53935;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:#E53935;display:block;flex-shrink:0;"></span><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#E53935;">${od} visits are overdue</div><div style="font-size:11px;color:#1A2B3C;">More than 7 days past scheduled date</div></div>${pill("URGENT",C.red)}</div></div>
+    <div onclick="nav('followup')" style="background:#FFF3E0;border:1px solid #F57C00;border-radius:12px;padding:12px;cursor:pointer;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:#F57C00;display:block;flex-shrink:0;"></span><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#F57C00;">1 visit due today</div><div style="font-size:11px;color:#1A2B3C;">Scheduled for today</div></div>${pill("TODAY",C.amber)}</div></div>
+  </div>
+  <div class="card">
+    ${sectionTitle("Quick Actions",C.teal)}
+    <div class="action-row" style="background:#E0F7FA;border-color:#00838F;" onclick="nav('registration')"><span class="action-icon">➕</span><div><div class="action-title" style="color:#00838F;">Register New Beneficiary</div><div class="action-sub">Add child or pregnant woman</div></div><span style="margin-left:auto;color:#00838F;font-size:18px;">›</span></div>
+    <div class="action-row" style="background:#E3F2FD;border-color:#1565C0;" onclick="nav('qr')"><span class="action-icon">📷</span><div><div class="action-title" style="color:#1565C0;">Distribution Scan</div><div class="action-sub">Scan beneficiary QR code</div></div><span style="margin-left:auto;color:#1565C0;font-size:18px;">›</span></div>
+    <div class="action-row" style="background:#FFEBEE;border-color:#E53935;" onclick="nav('calculator')"><span class="action-icon">🧮</span><div><div class="action-title" style="color:#E53935;">Malnutrition Assessment</div><div class="action-sub">WHO Z-score auto-classifier</div></div><span style="margin-left:auto;color:#E53935;font-size:18px;">›</span></div>
+    <div class="action-row" style="background:#F3E5F5;border-color:#7B1FA2;" onclick="nav('followup')"><span class="action-icon">📋</span><div><div class="action-title" style="color:#7B1FA2;">Follow-Up Tracking</div><div class="action-sub">View overdue and scheduled visits</div></div><span style="margin-left:auto;color:#7B1FA2;font-size:18px;">›</span></div>
+    <div class="action-row" style="background:#FFF3E0;border-color:#F57C00;margin-bottom:0;" onclick="nav('dist-history')"><span class="action-icon">📊</span><div><div class="action-title" style="color:#F57C00;">Distribution History</div><div class="action-sub">All past distributions logged</div></div><span style="margin-left:auto;color:#F57C00;font-size:18px;">›</span></div>
+  </div>
+  </div>`+bottomNav("dashboard");};
+
+// ── BENEFICIARY LIST SCREEN ──────────────────────────────────
+pages["ben-list"]=function(){
+  var list=BENS.filter(function(b){
+    var ms=(_bSearch||"").toLowerCase();
+    var ok1=!ms||b.name.toLowerCase().indexOf(ms)>=0||b.qr.toLowerCase().indexOf(ms)>=0||(b.guardian&&b.guardian.toLowerCase().indexOf(ms)>=0);
+    var ok2=_bFilter==="ALL"||((_bFilter==="SAM")&&b.nuStatus==="SAM")||((_bFilter==="MAM")&&b.nuStatus==="MAM")||((_bFilter==="PLW")&&(b.type==="pregnant"||b.type==="lactating"));
+    return ok1&&ok2;
+  });
+  var cards=list.map(function(b){
+    var c=typeColor(b.type),t=typeTint(b.type);
+    var ov=FUP.find(function(f){return f.bid===b.id&&f.status==="overdue";});
+    return `<div class="ben-card" onclick="nav('ben-report',{id:'${b.id}'})" style="${ov?"border-left:4px solid #E53935;":""}">
+      <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avt" style="background:${t};color:${c};">${initials(b.name)}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
+          <span style="font-size:14px;font-weight:800;color:#1A2B3C;">${b.name}</span>
+          ${pill(typeLabel(b.type),c,t)}
+        </div>
+        <div style="font-size:11px;color:#6B7C93;">${b.qr}</div>
+        <div style="font-size:11px;color:#6B7C93;">${b.barangay}, ${b.mun}</div>
+        ${ov?`<div style="font-size:11px;color:#E53935;font-weight:700;margin-top:2px;">⚠ ${ov.days} days overdue</div>`:`<div style="font-size:11px;color:#6B7C93;margin-top:2px;">📅 Next: Jan 20</div>`}
+      </div>
+      ${b.muac?`<div style="text-align:center;flex-shrink:0;"><div style="background:${t};border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800;color:${c};">${b.muac}</div><div style="font-size:10px;color:#6B7C93;margin-top:1px;">MUAC</div></div>`:''}
+    </div></div>`;
+  }).join("");
+  return appBar("Beneficiaries",null,"dashboard")
+  +`<div style="background:#fff;padding:12px 14px 10px;border-bottom:1px solid #EDE8E3;position:sticky;top:56px;z-index:50;">
+    <input id="bsearch" class="inp" style="margin-bottom:10px;" placeholder="🔍  Search by name or QR code..." oninput="setBFilter(null,this.value)" value="${_bSearch}"/>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+      ${["ALL","SAM","MAM","PLW"].map(function(f){return `<button class="filter-chip ${_bFilter===f?"on":""}" onclick="setBFilter('${f}')">${f}</button>`;}).join("")}
+    </div>
+  </div>
+  <div style="overflow-y:auto;padding:14px 14px 80px;">
+    ${list.length===0?`<div style="text-align:center;color:#6B7C93;padding-top:50px;font-size:14px;">No beneficiaries found.</div>`:cards}
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-top:1px solid #EDE8E3;position:sticky;bottom:56px;z-index:50;">
+    <button class="btn btn-teal" onclick="nav('registration')" style="margin:0;">+ Register New Beneficiary</button>
+  </div>`
+  +bottomNav("ben-list");};
+
+function setBFilter(f,s){if(f!==null)_bFilter=f||"ALL";if(s!==undefined)_bSearch=s;render();}
+
+// ── INDIVIDUAL BENEFICIARY ENHANCED REPORT SCREEN ─────────────
+pages["ben-report"]=function(){
+  var b=BENS.find(function(x){return x.id===(_p.id||"b1");})||BENS[0];
+  var c=typeColor(b.type),t=typeTint(b.type);
+  var labs=b.labs.map(function(l){var lc=l.status==="low"||l.status==="critical"?C.red:l.status==="watch"?C.amber:C.teal;return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EDE8E3;"><span style="font-size:20px;">🧪</span><div style="flex:1;"><div style="font-size:12px;font-weight:800;color:#1A2B3C;">${l.test}</div><div style="font-size:12px;font-weight:700;color:${lc};">${l.val} ${l.unit}</div><div style="font-size:11px;color:#6B7C93;">${l.date}</div></div>${pill(l.status.toUpperCase(),lc)}</div>`;}).join("");
+  var growth=b.growth.map(function(g){var gc=g.muac<11.5?C.red:g.muac<12.5?C.amber:C.teal;return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EDE8E3;"><div style="width:44px;height:44px;border-radius:50%;background:${gc}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:800;color:${gc};">${g.muac}</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#1A2B3C;">${g.date}</div>${g.weight?`Weight: ${g.weight} kg`:""}</div>${pill(g.muac<11.5?"SAM":g.muac<12.5?"MAM":"Normal",gc)}</div>`;}).join("");
+  var bars=b.growth.map(function(g){var h=((g.muac-9)/(15-9))*68;var gc=g.muac<11.5?C.red:g.muac<12.5?C.amber:C.teal;return `<div style="text-align:center;flex:1;"><div style="font-size:10px;font-weight:800;color:${gc};margin-bottom:2px;">${g.muac}</div><div style="height:${h}px;background:${gc};opacity:0.7;border-radius:4px 4px 0 0;margin:0 4px;min-width:26px;"></div><div style="font-size:9px;color:#6B7C93;margin-top:3px;">${g.date}</div></div>`;}).join("");
+  return `<div style="background:linear-gradient(135deg,${c},${c}dd);padding:48px 16px 24px;position:sticky;top:0;z-index:100;">
+    <button onclick="nav('ben-list')" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;padding:0 0 10px;display:block;line-height:1;">&lsaquo;</button>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <div style="width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;font-weight:800;color:#fff;">${initials(b.name)}</div>
+      <div style="min-width:0;"><div style="color:#fff;font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.name}</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;">${pill(typeLabel(b.type),c,t)}<span style="color:rgba(255,255,255,0.65);font-size:11px;">${b.qr}</span></div>
+        <div style="color:rgba(255,255,255,0.65);font-size:11px;margin-top:2px;">${b.barangay}, ${b.mun}</div></div>
+    </div></div>
+  <div style="overflow-y:auto;padding:14px 14px 20px;">
+    <div class="g3" style="margin-bottom:12px;">
+      <div style="background:#fff;border-radius:14px;padding:13px;border:1px solid #EDE8E3;text-align:center;"><div style="font-size:18px;font-weight:900;color:${c};">${b.muac||"N/A"} cm</div><div style="font-size:11px;color:#6B7C93;">MUAC</div><div style="font-size:10px;color:${c};font-weight:700;margin-top:2px;">${b.nuStatus}</div></div>
+      <div style="background:#fff;border-radius:14px;padding:13px;border:1px solid #EDE8E3;text-align:center;"><div style="font-size:18px;font-weight:900;color:#F57C00;">${b.weight||"N/A"} kg</div><div style="font-size:11px;color:#6B7C93;">Weight</div><div style="font-size:10px;color:#F57C00;font-weight:700;margin-top:2px;">Latest</div></div>
+      <div style="background:#fff;border-radius:14px;padding:13px;border:1px solid #EDE8E3;text-align:center;"><div style="font-size:18px;font-weight:900;color:${b.missed===0?C.teal:C.red};">${b.missed||0}</div><div style="font-size:11px;color:#6B7C93;">Missed</div><div style="font-size:10px;color:${b.missed===0?C.teal:C.red};font-weight:700;margin-top:2px;">Visits</div></div>
+    </div>
+    <div class="card"><div style="background:#FFF3E0;border:1.5px solid #F57C00;border-radius:12px;padding:13px;"><div style="font-size:15px;font-weight:800;color:#1A2B3C;">${b.product}</div><div style="font-size:12px;font-weight:700;color:#F57C00;margin-top:3px;">Current assignment</div><div style="font-size:11px;color:#6B7C93;margin-top:2px;">BHW: ${b.bhw} · Enrolled: ${b.enrolled}</div></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div class="slabel">MUAC History</div><button onclick="nav('growth',{id:'${b.id}'})" style="font-size:11px;color:#00838F;font-weight:700;background:#E0F7FA;border:none;border-radius:20px;padding:4px 12px;cursor:pointer;">View All →</button></div>
+      <div class="mini-chart">${bars}</div>${growth}
+    </div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div class="slabel">Lab Results</div><button onclick="nav('labs')" style="font-size:11px;color:#00838F;font-weight:700;background:#E0F7FA;border:none;border-radius:20px;padding:4px 12px;cursor:pointer;">View All →</button></div>${b.labs.length===0?"No lab results recorded yet.":labs}</div>
+    <div class="card">${sectionTitle("Case Notes",C.blue)}<div style="background:#FDF6F0;border-radius:12px;padding:12px;font-size:13px;color:#1A2B3C;line-height:1.65;">${b.notes}</div></div>
+    <div class="g2" style="margin-bottom:8px;">
+      <button onclick="nav('dist-logging',{id:'${b.id}'})" class="btn btn-teal" style="height:50px;margin:0;border-radius:12px;">📦 Distribute</button>
+      <button onclick="nav('growth',{id:'${b.id}'})" class="btn btn-out" style="height:50px;margin:0;">📈 Growth</button>
+    </div>
+    <div class="g2" style="margin-bottom:14px;">
+      <button onclick="nav('followup')" style="height:44px;background:#F3E5F5;color:#7B1FA2;border:1.5px solid #7B1FA2;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;">📋 Follow-Up</button>
+      <button onclick="nav('calculator')" style="height:44px;background:#FFEBEE;color:#E53935;border:1.5px solid #E53935;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;">🧮 Assess</button>
+    </div>
+  </div>`;};
+
+// ── REGISTRATION WORKFLOW STAGES ──────────────────────────────
+pages["registration"]=function(){
+  if(_regDone)return `<div class="done-screen"><div class="done-circle" style="background:#E0F7FA;">✅</div><div style="font-size:22px;font-weight:800;color:#1A2B3C;margin-bottom:6px;text-align:center;">Beneficiary Registered!</div><div style="font-size:13px;color:#6B7C93;margin-bottom:4px;">QR Code: ${_regQR}</div><div style="font-size:12px;color:#00838F;font-weight:700;margin-bottom:28px;">Saved to Firestore · Follow-up scheduled in 7 days</div><button class="btn btn-teal" style="max-width:300px;margin-bottom:10px;" onclick="nav('ben-list')">Go to Beneficiary List</button><button class="btn btn-out" style="max-width:300px;" onclick="resetReg()">Register Another</button></div>`;
+  var steps=["Basic Info","Clinical","Program"];
+  var stepHTML=`<div style="display:flex;align-items:center;background:#fff;padding:14px 16px;border-bottom:1px solid #EDE8E3;">${steps.map(function(l,i){return `<div style="text-align:center; min-width:60px;"><div style="width:30px;height:30px;border-radius:50%;background:${_regStep>=i?C.teal:C.div};display:flex;align-items:center;justify-content:center;margin:0 auto 4px;"><span style="color:${_regStep>=i?"#fff":C.muted};font-weight:800;font-size:12px;">${_regStep>i?"✓":(i+1)}</span></div><div style="font-size:9px;font-weight:700;color:${_regStep>=i?C.teal:C.muted};">${l}</div></div>${i<2?`<div style="flex:1;height:2px;background:${_regStep>i?C.teal:C.div};margin:0 4px 14px;"></div>`:""}`;}).join("")}</div>`;
+  var body="";
+  if(_regStep===0){
+    body=`<div class="card">${sectionTitle("Beneficiary Type",C.teal)}
+      <div class="g2" style="margin-bottom:4px;">
+        <button class="type-btn" onclick="setRegType('child')" style="border-color:${_regType==="child"?C.red:C.div};background:${_regType==="child"?C.redT:"#fff"};color:${_regType==="child"?C.red:C.muted};font-weight:${_regType==="child"?800:500};"><div style="font-size:26px;margin-bottom:4px;">👶</div>Child 6–59 mo</button>
+        <button class="type-btn" onclick="setRegType('plw')" style="border-color:${_regType==="plw"?C.purple:C.div};background:${_regType==="plw"?C.purpleT:"#fff"};color:${_regType==="plw"?C.purple:C.muted};font-weight:${_regType==="plw"?800:500};"><div style="font-size:26px;margin-bottom:4px;">🤱</div>Pregnant / Lactating</button>
+      </div></div>
+      <div class="card">${sectionTitle("Personal Details",C.teal)}
+        <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Full Name *</div><input id="rg-name" class="inp" placeholder="e.g. Maria Santos"/></div>
+        <div class="g2" style="margin-bottom:12px;"><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Date of Birth</div><input id="rg-dob" class="inp" type="date"/></div><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Sex</div><select id="rg-sex" class="inp"><option>Male</option><option>Female</option></select></div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Guardian Name</div><input id="rg-guard" class="inp" placeholder="Mother / Father name"/></div>
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Phone Number</div><input id="rg-phone" class="inp" type="tel" placeholder="+63912-345-6789"/></div>
+      </div>
+      <div class="card">${sectionTitle("Location",C.blue)}
+        <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Barangay</div><input id="rg-brgy" class="inp" placeholder="e.g. Brgy. 123"/></div>
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Municipality</div><input id="rg-mun" class="inp" placeholder="e.g. Quezon City"/></div>
+      </div>
+      <button class="btn" style="height:52px;background:${_regType?C.teal:"#ccc"};color:#fff;border-radius:13px;cursor:${_regType?"pointer":"default"};margin-bottom:14px;" onclick="if(_regType)regNext(1);">Next: Clinical Data →</button>`;
+  } else if(_regStep===1){
+    body=`<div class="card">${sectionTitle("Measurements",C.red)}
+      <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">MUAC (cm) *</div>
+      <div style="position:relative;"><input id="rg-muac" class="inp" type="number" step="0.1" placeholder="e.g. 11.8" oninput="updateMuacBar(this.value,'child')"/><span id="muac-tag" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;display:none;padding:3px 10px;border-radius:20px;"></span></div>
+      <div id="muac-bar-wrap" style="height:6px;background:#EDE8E3;border-radius:3px;overflow:hidden;margin-top:8px;display:none;"><div id="muac-bar-fill" style="height:100%;border-radius:3px;"></div></div>
+      </div>
+      <div class="g2" style="margin-bottom:12px;"><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Weight (kg)</div><input id="rg-wt" class="inp" type="number" step="0.1" placeholder="e.g. 7.2"/></div><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Height (cm)</div><input id="rg-ht" class="inp" type="number" step="0.1" placeholder="e.g. 73.5"/></div></div>
+      <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Bilateral Edema</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${[["none","None ✓"],["plus","+ Plus"],["plus_plus","++ Plus Plus"],["plus3","+++ Severe"]].map(function(x){return `<button class="edema-btn" onclick="setRegEdema('${x[0]}')" style="border-color:${_regEdema===x[0]?C.teal:C.div};background:${_regEdema===x[0]?C.tealT:"#FDF6F0"};color:${_regEdema===x[0]?C.teal:C.muted};font-weight:${_regEdema===x[0]?700:500};">${x[1]}</button>`;}).join("")}</div></div>
+    </div>
+    <button class="btn btn-teal" style="margin-bottom:14px;" onclick="regNext(2)">Next: Program Assignment →</button>`;
+  } else {
+    body=`<div class="card">${sectionTitle("Product Assignment",C.amber)}
+      <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Recommended Product *</div><select id="rg-prod" class="inp">${["Plumpy'Nut","Plumpy'Sup","Plumpy'Mum","Nutributter","Plumpy'Doz","Enov'Mum","Maternal Supplement"].map(function(p){return `<option>${p}</option>`;}).join("")}</select></div>
+      <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Assigned BHW</div><input id="rg-bhw" class="inp" value="Caryl Santos"/></div>
+      <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Initial Notes</div><textarea id="rg-notes" class="inp" rows="3" placeholder="Case notes..."></textarea></div>
+    </div>
+    <div class="card" style="background:#E0F7FA;border-color:#00838F;"><div style="font-size:12px;font-weight:700;color:#006064;margin-bottom:4px;">Auto-generated QR Code</div><div style="font-family:monospace;font-size:13px;color:#006064;font-weight:700;">Generated on save</div><div style="font-size:11px;color:#6B7C93;margin-top:3px;">Saved directly to Firestore</div></div>
+    <div id="rg-err" style="display:none;background:#FFEBEE;border:1px solid #E53935;border-radius:10px;padding:10px 14px;color:#E53935;font-size:13px;margin-bottom:12px;"></div>
+    <button id="rg-submit-btn" class="btn btn-teal" style="margin-bottom:10px;" onclick="writeRegistration()">✅ REGISTER BENEFICIARY</button>
+    <button class="btn btn-ghost" onclick="nav('dashboard')">Cancel</button>`;
+  }
+  return appBar("New Beneficiary","Step "+(_regStep+1)+" of 3",null,null)
+  + stepHTML
+  + `<div style="overflow-y:auto;padding:14px 14px 20px;">${body}</div>`;};
+
+function setRegType(t){_regType=t;render();}
+function setRegEdema(e){_regEdema=e;render();}
+function resetReg(){_regDone=false;_regStep=0;_regType="";_regEdema="none";render();}
+function regNext(s){_regStep=s;render();}
+
+function writeRegistration(){
+  var err=document.getElementById("rg-err"),btn=document.getElementById("rg-submit-btn");
+  function val(id){var el=document.getElementById(id);return el?el.value:"";}
+  var name=val("rg-name").trim();
+  if(err)err.style.display="none";
+  if(!name){if(err){err.style.display="block";err.textContent="⚠ Full name is required (Step 1).";}return;}
+  var muac=parseFloat(val("rg-muac"))||null;
+  if(!muac){if(err){err.style.display="block";err.textContent="⚠ MUAC is required (Step 2).";}return;}
+  if(btn){btn.disabled=true;btn.textContent="Saving...";}
+
+  var weight=parseFloat(val("rg-wt"))||null;
+  var height=parseFloat(val("rg-ht"))||null;
+  var brgy=val("rg-brgy").trim()||"—";
+  var mun=val("rg-mun").trim()||"—";
+  var product=val("rg-prod")||"Plumpy'Nut";
+  var bhw=val("rg-bhw").trim()||"BHW";
+  var notes=val("rg-notes").trim();
+  var sexSel=val("rg-sex");
+  var sex=sexSel==="Female"?"F":"M";
+  var type=_regType==="child"?(muac<11.5?"child_sam":"child_mam"):(_regType==="plw"?"pregnant":"child_mam");
+  var nuStatus=_regType==="child"?(muac<11.5?"SAM":muac<12.5?"MAM":"normal"):(muac<21?"SAM":muac<23?"MAM":"normal");
+  var todayStr=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  var qr="NUT-"+new Date().getFullYear()+String(new Date().getMonth()+1).padStart(2,'0')+"-REG-"+Math.floor(100000+Math.random()*899999);
+
+  var benRef=db.collection("beneficiaries").doc();
+  var newBen={
+    qr:qr,name:name,sex:sex,age:_regType==="child"?0:0,guardian:val("rg-guard").trim(),phone:val("rg-phone").trim(),
+    barangay:brgy,mun:mun,type:type,muac:muac,weight:weight,height:height,nuStatus:nuStatus,product:product,
+    bhw:bhw,nextVisit:"In 7 days",enrolled:todayStr,missed:0,notes:notes||"Newly registered beneficiary.",
+    edema:_regEdema,labs:[],growth:[{date:todayStr,muac:muac,weight:weight}],dists:[]
+  };
+  var fupRef=db.collection("followups").doc();
+  var newFup={bid:benRef.id,name:name,type:type,brgy:brgy,muac:muac,sched:"In 7 days",status:"upcoming",days:-7};
+
+  var batch=db.batch();
+  batch.set(benRef,newBen);
+  batch.set(fupRef,newFup);
+  batch.commit().then(function(){
+    _regQR=qr;_regDone=true;
+    if(btn){btn.disabled=false;btn.textContent="✅ REGISTER BENEFICIARY";}
+    render();
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent="✅ REGISTER BENEFICIARY";}
+    if(err){err.style.display="block";err.textContent="⚠ Save failed: "+e.message;}
+  });
+}
+function updateMuacBar(v,type){
+  var mn=parseFloat(v);var tag=document.getElementById("muac-tag");var fill=document.getElementById("muac-bar-fill");var wrap=document.getElementById("muac-bar-wrap");
+  if(isNaN(mn)||!tag||!fill)return;
+  var c=mn<11.5?C.red:mn<12.5?C.amber:C.teal;var l=mn<11.5?"SAM":mn<12.5?"MAM":"NORMAL";
+  tag.style.display="inline-block";tag.style.background=c+"22";tag.style.color=c;tag.textContent=l;
+  if(wrap){wrap.style.display="block";}
+  var pct=((mn-9)/(15-9))*100;if(pct<0)pct=0;if(pct>100)pct=100;
+  fill.style.width=pct+"%";fill.style.background=c;
+}
+
+// ── HARDWARE CAMERA INTEGRATION SCANNERS ─────────────────────
+pages["qr"]=function(){
+  var found=_qrFound;
+  return `<div style="background:#0D2137;min-height:100vh;display:flex;flex-direction:column;">
+    <div style="padding:14px 16px 12px;position:sticky;top:0;z-index:100;"><div style="display:flex;align-items:center;gap:8px;"><button onclick="nav('dashboard')" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;padding:0;line-height:1;">&lsaquo;</button><div style="color:#fff;font-weight:800;font-size:16px;">Scan Beneficiary Card</div></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 20px;">
+      <div style="width:220px;height:220px;border:3px solid #26C6DA;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+        ${found?`<div style="text-align:center;padding:16px;"><div style="font-size:40px;margin-bottom:10px;">✅</div><div style="color:#26C6DA;font-size:13px;font-weight:800;">${found.name}</div><div style="color:rgba(255,255,255,0.6);font-size:11px;margin-top:3px;">${found.qr}</div></div>`:
+        `<div style="text-align:center;"><div style="font-size:64px;color:#26C6DA;opacity:0.45;">📷</div><div style="color:rgba(255,255,255,0.55);font-size:11px;margin-top:6px;">Camera preview here</div></div>`}
+      </div>
+      <div style="color:rgba(255,255,255,0.72);font-size:13px;margin-bottom:4px;">Align QR code within the frame</div>
+      <div style="color:#E0F7FA;font-size:11px;margin-bottom:30px;">Hold steady for 2–3 seconds</div>
+      ${found?`<div style="width:100%;background:#E0F7FA;border:1.5px solid #00838F;border-radius:14px;padding:16px;margin-bottom:16px;"><div style="font-size:14px;font-weight:800;color:#006064;margin-bottom:2px;">${found.name}</div><div style="font-size:12px;color:#6B7C93;margin-bottom:12px;">${typeLabel(found.type)} · ${found.barangay}</div><div class="g2"><button onclick="nav('dist-logging',{id:'${found.id}'})" style="height:46px;background:#00838F;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;">📦 Distribute</button><button onclick="nav('ben-report',{id:'${found.id}'})" style="height:46px;background:none;color:#00838F;border:1.5px solid #00838F;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">👤 Profile</button></div></div>`:""}
+    </div>
+    <div style="background:#1A2B40;border-radius:24px 24px 0 0;padding:24px;">
+      <div style="margin-bottom:14px;"><div style="color:#fff;font-weight:800;font-size:14px;margin-bottom:2px;">Distribution Scan Mode</div><div style="color:rgba(178,235,242,0.8);font-size:12px;">Quezon City · January 8, 2025</div></div>
+      ${_qrErr?`<div style="color:#E53935;font-size:12px;font-weight:700;margin-bottom:8px;">⚠ ${_qrErr}</div>`:""}
+      <button onclick="doQrScan()" style="width:100%;height:58px;background:#00838F;border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:14px;">📷 TAP TO SCAN</button>
+      <div style="display:flex;gap:10px;">
+        <input id="qr-manual" class="inp" style="flex:1;background:#152236;color:#fff;border-color:#26C6DA;" placeholder="Enter QR code manually..." onkeydown="if(event.key==='Enter')doQrLookup()"/>
+        <button onclick="doQrLookup()" style="width:48px;height:44px;background:#00838F;border:none;border-radius:10px;cursor:pointer;font-size:18px;flex-shrink:0;">🔍</button>
+      </div>
+      <div style="color:rgba(178,235,242,0.5);font-size:11px;margin-top:8px;text-align:center;">Try: NUT-202501-QC001-847291</div>
+    </div>
+    ${bottomNav("qr")}</div>`;};
+
+function doQrScan(){_qrFound=BENS[0];_qrErr="";render();}
+function doQrLookup(){var v=document.getElementById("qr-manual");if(!v)return;var b=BENS.find(function(x){return x.qr===v.value.trim();});if(b){_qrFound=b;_qrErr="";}else{_qrFound=null;_qrErr="QR code not found in the system.";}render();}
+
+// ── RUTF/INTERVENTION DISTRIBUTION ENGINE ─────────────────────
+pages["dist-logging"]=function(){
+  if(_distDone)return `<div class="done-screen"><div class="done-circle" style="background:#E0F7FA;">✅</div><div style="font-size:22px;font-weight:800;color:#1A2B3C;margin-bottom:6px;text-align:center;">Distribution Recorded!</div><div style="font-size:14px;color:#6B7C93;margin-bottom:4px;">${_distProd} · ${_distQty} sachets</div><div style="font-size:12px;color:#00838F;font-weight:700;margin-bottom:28px;">Next visit scheduled in 7 days</div><button class="btn btn-teal" style="max-width:300px;margin-bottom:10px;" onclick="nav('qr')">📷 Scan Next</button><button class="btn btn-out" style="max-width:300px;" onclick="nav('ben-report',{id:'${_p.id||"b1"}'})">← Back to Profile</button></div>`;
+  var b=BENS.find(function(x){return x.id===(_p.id||"b1");})||BENS[0];
+  var c=typeColor(b.type),t=typeTint(b.type);
+  var prods=["Plumpy'Nut","Plumpy'Sup","Plumpy'Mum","Nutributter","Plumpy'Doz","Enov'Mum","Maternal Supplement"];
+  return appBar("Record Distribution",b.name,"ben-report")
+  +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+    <div style="background:${t};border:1.5px solid ${c};border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+      <div class="avt" style="background:${c}25;color:${c};">${initials(b.name)}</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:800;color:#1A2B3C;">${b.name}</div><div style="font-size:12px;color:#6B7C93;">${typeLabel(b.type)} · ${b.qr}</div><div style="font-size:11px;color:#6B7C93;">${b.barangay}, ${b.mun}</div></div>
+      ${b.muac?`<div style="text-align:center;"><div style="font-size:14px;font-weight:800;color:${c};">${b.muac} cm</div><div style="font-size:10px;color:#6B7C93;">MUAC</div></div>`:""}
+    </div>
+    <div class="card">${sectionTitle("Product Selection",C.amber)}
+      <div style="margin-bottom:16px;"><select id="dl-prod" class="inp" onchange="_distProd=this.value">${prods.map(function(p){return `<option ${p===_distProd?"selected":""}>${p}</option>`;}).join("")}</select></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:13px;font-weight:700;color:#1A2B3C;">Sachet Quantity</div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <button onclick="setQty(-1)" style="width:38px;height:38px;border-radius:50%;background:#FFEBEE;border:1px solid #E53935;cursor:pointer;font-size:20px;color:#E53935;font-weight:900;line-height:1;">−</button>
+          <span id="qty-display" style="font-size:28px;font-weight:900;color:#1A2B3C;min-width:28px;text-align:center;">${_distQty}</span>
+          <button onclick="setQty(1)" style="width:38px;height:38px;border-radius:50%;background:#E0F7FA;border:1px solid #00838F;cursor:pointer;font-size:20px;color:#00838F;font-weight:900;line-height:1;">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">${sectionTitle("Optional Measurements",C.red)}<div class="g2"><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">MUAC today (cm)</div><input id="dl-muac" class="inp" type="number" step="0.1" placeholder="${b.muac||""}"/></div><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Weight today (kg)</div><input id="dl-wt" class="inp" type="number" step="0.1" placeholder="${b.weight||""}"/></div></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:#E3F2FD;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📍</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#1A2B3C;">GPS Location</div><div style="font-size:11px;color:#6B7C93;">GPS capture available in Phase 2</div></div>${pill("Pending",C.amber)}</div></div>
+    <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Visit Notes (optional)</div><textarea id="dl-notes" class="inp" rows="3" placeholder="Add notes about this visit..."></textarea></div>
+    <div id="dl-err" style="display:none;background:#FFEBEE;border:1px solid #E53935;border-radius:10px;padding:10px 14px;color:#E53935;font-size:13px;margin-bottom:12px;"></div>
+    <button id="dl-submit-btn" class="btn btn-teal" onclick="writeDistribution('${b.id}')">✅ CONFIRM DISTRIBUTION</button>
+    <button class="btn btn-ghost" onclick="nav('ben-report',{id:'${b.id}'})">Cancel</button>
+  </div>`;};
+
+function setQty(d){_distQty=Math.max(1,Math.min(10,_distQty+d));var el=document.getElementById("qty-display");if(el)el.textContent=_distQty;}
+
+function writeDistribution(bid){
+  var btn=document.getElementById("dl-submit-btn"),err=document.getElementById("dl-err");
+  if(err)err.style.display="none";
+  if(btn){btn.disabled=true;btn.textContent="Saving...";}
+  var b=BENS.find(function(x){return x.id===bid;});
+  if(!b){if(err){err.style.display="block";err.textContent="⚠ Beneficiary not found.";}return;}
+  var todayStr=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  var dist={date:todayStr,product:_distProd,sachets:_distQty,by:(_currentUser&&_currentUser.email)||"BHW"};
+  var muacEl=document.getElementById("dl-muac"),wtEl=document.getElementById("dl-wt");
+  var muac=parseFloat(muacEl&&muacEl.value)||null;
+  var weight=parseFloat(wtEl&&wtEl.value)||null;
+  var updates={dists: firebase.firestore.FieldValue.arrayUnion(dist), nextVisit:"In 7 days"};
+  if(muac)updates.muac=muac;
+  if(weight)updates.weight=weight;
+  if(muac){var gEntry={date:todayStr,muac:muac};if(weight)gEntry.weight=weight;updates.growth=firebase.firestore.FieldValue.arrayUnion(gEntry);}
+  db.collection("beneficiaries").doc(bid).update(updates).then(function(){
+    _distDone=true;
+    if(btn){btn.disabled=false;btn.textContent="✅ CONFIRM DISTRIBUTION";}
+    render();
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent="✅ CONFIRM DISTRIBUTION";}
+    if(err){err.style.display="block";err.textContent="⚠ Save failed: "+e.message;}
+  });
+}
+
+// ── LOGGED DISTRIBUTION HISTORY AUDITS ──────────────────────
+pages["dist-history"]=function(){
+  var all=[];BENS.forEach(function(b){b.dists.forEach(function(d){all.push({bid:b.id,bname:b.name,btype:b.type,product:d.product,sachets:d.sachets,by:d.by,date:d.date});});});
+  all.sort(function(a,z){return z.date.localeCompare(a.date);});
+  var cards=all.map(function(d){var c=typeColor(d.btype),t=typeTint(d.btype);return `<div onclick="nav('ben-report',{id:'${d.bid}'})" style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;border:1px solid #EDE8E3;display:flex;align-items:center;gap:10px;"><div class="avt" style="background:${t};color:${c};font-size:13px;">${initials(d.bname)}</div><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#1A2B3C;">${d.bname}</div><div style="font-size:12px;color:#6B7C93;">${d.product} · ${d.sachets} sachets</div><div style="font-size:11px;color:#6B7C93;">By: ${d.by}</div></div><div style="text-align:right;"><div style="font-size:11px;color:#6B7C93;margin-bottom:4px;">${d.date}</div>${pill("SYNCED",C.teal)}</div></div>`;}).join("");
+  return appBar("Distribution History",null,"dashboard")
+  +`<div style="background:#fff;padding:12px 16px;border-bottom:1px solid #EDE8E3;display:flex;justify-content:space-around;">
+    <div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:#00838F;">${all.filter(d=>d.date==="Jan 1").length}</div><div style="font-size:11px;color:#6B7C93;">Today</div></div>
+    <div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:#1A2B3C;">${all.length}</div><div style="font-size:11px;color:#6B7C93;">Total Dists</div></div>
+    <div style="text-align:center;"><div style="font-size:24px;font-weight:900;color:#F57C00;">${all.reduce((s,d)=>s+d.sachets,0)}</div><div style="font-size:11px;color:#6B7C93;">Sachets</div></div>
+  </div>
+  <div style="overflow-y:auto;padding:14px 14px 20px;">${cards}</div>`;};
+
+// ── ANTHROPOMETRIC PROGRESS CHART METRICS ─────────────────────
+pages["growth"]=function(){
+  var b=BENS.find(function(x){return x.id===(_p.id||"b1");})||BENS[0];
+  var bars=b.growth.map(function(g){var h=((g.muac-9)/(15-9))*68;var gc=g.muac<11.5?C.red:g.muac<12.5?C.amber:C.teal;return `<div style="text-align:center;flex:1;"><div style="font-size:10px;font-weight:800;color:${gc};margin-bottom:2px;">${g.muac}</div><div style="height:${h}px;background:${gc};opacity:0.72;border-radius:4px 4px 0 0;margin:0 4px;min-width:24px;"></div><div style="font-size:9px;color:#6B7C93;margin-top:3px;">${g.date}</div></div>`;}).join("");
+  var rows=b.growth.map(function(g){var gc=g.muac<11.5?C.red:g.muac<12.5?C.amber:C.teal;return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #EDE8E3;"><div style="width:44px;height:44px;border-radius:50%;background:${gc}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:800;color:${gc};">${g.muac}</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#1A2B3C;">${g.date}</div>${g.weight?`Weight: ${g.weight} kg`:""}</div>${pill(g.muac<11.5?"SAM":g.muac<12.5?"MAM":"Normal",gc)}</div>`;}).join("");
+  return appBar("Growth Monitoring",b.name,"ben-report")
+  +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+    <div class="card">${sectionTitle("MUAC Progress Chart",C.teal)}
+      <div style="display:flex;align-items:flex-end;justify-content:space-around;height:80px;margin-bottom:10px;">${bars}</div>
+      <div style="display:flex;gap:12px;justify-content:center;">${[[C.red,"SAM<11.5"],[C.amber,"MAM<12.5"],[C.teal,"Normal≥12.5"]].map(x=>`<div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:2px;background:${x[0]};"></div><span style="font-size:9px;color:#6B7C93;">${x[1]}</span></div>`).join("")}</div>
+    </div>
+    <div class="card">${sectionTitle("Measurement History",C.teal)}${rows}</div>
+    <div class="card" id="growth-form">${sectionTitle("Record New Measurement",C.red)}
+      <div id="growth-saved" style="display:none;background:#E0F7FA;border:1px solid #00838F;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;font-weight:700;color:#006064;">✅ Measurement saved successfully!</div>
+      <div class="g2" style="margin-bottom:12px;">
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">MUAC (cm)</div><input id="gr-muac" class="inp" type="number" step="0.1" placeholder="e.g. 11.8" oninput="updateMuacBar(this.value,'child')"/><div id="gr-muac-lbl" style="font-size:10px;font-weight:800;margin-top:3px;"></div></div>
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Weight (kg)</div><input id="gr-wt" class="inp" type="number" step="0.1" placeholder="e.g. 7.4"/></div>
+      </div>
+      <div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Notes (optional)</div><input class="inp" placeholder="Any observations..."/></div>
+      <button class="btn btn-teal" style="height:48px;border-radius:12px;margin:0;" onclick="saveGrowth()">💾 Save Measurement</button>
+    </div>
+    <button class="btn btn-out" style="margin-top:12px;margin-bottom:14px;" onclick="nav('ben-report',{id:'${b.id}'})">← Back to Profile</button>
+  </div>`;};
+
+function saveGrowth(){
+  var b=BENS.find(function(x){return x.id===(_p.id||"b1");})||BENS[0];
+  if(!b)return;
+  var s=document.getElementById("growth-saved");
+  var m=document.getElementById("gr-muac"),w=document.getElementById("gr-wt");
+  var muac=parseFloat(m&&m.value)||null;
+  if(!muac)return;
+  var weight=parseFloat(w&&w.value)||null;
+  var todayStr=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  var entry={date:todayStr,muac:muac};
+  if(weight)entry.weight=weight;
+  db.collection("beneficiaries").doc(b.id).update({
+    growth: firebase.firestore.FieldValue.arrayUnion(entry),
+    muac: muac,
+    weight: weight||b.weight,
+    nuStatus: muac<11.5?"SAM":muac<12.5?"MAM":"normal"
+  }).then(function(){
+    if(s)s.style.display="block";
+    if(m)m.value="";if(w)w.value="";
+  }).catch(function(e){alert("Save failed: "+e.message);});
+}
+
+// ── LABORATORY DIAGNOSTIC RESULTS MONITOR ─────────────────────
+pages["labs"]=function(){
+  var all=[];BENS.forEach(function(b){b.labs.forEach(function(l){all.push({bid:b.id,bname:b.name,test:l.test,val:l.val,unit:l.unit,status:l.status,date:l.date});});});
+  var counts={Total:all.length,Low:all.filter(l=>l.status==="low"||l.status==="critical").length,Watch:all.filter(l=>l.status==="watch").length,Normal:all.filter(l=>l.status==="normal").length};
+  var list=_lFilter==="All"?all:all.filter(l=>_lFilter==="Low"?(l.status==="low"||l.status==="critical"):l.status===_lFilter.toLowerCase());
+  var cards=list.map(function(l){var lc=l.status==="low"||l.status==="critical"?C.red:l.status==="watch"?C.amber:C.teal;return `<div onclick="nav('ben-report',{id:'${l.bid}'})" class="lab-card" style="border-left-color:${lc};"><div style="display:flex;align-items:center;gap:10px;"><div style="width:42px;height:42px;border-radius:50%;background:${lc}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">🧪</div><div style="flex:1;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;"><div style="font-size:13px;font-weight:800;color:#1A2B3C;">${l.test}</div>${pill(l.status.toUpperCase(),lc)}</div><div style="font-size:13px;font-weight:700;color:${lc};">${l.val} ${l.unit}</div><div style="font-size:11px;color:#6B7C93;margin-top:1px;">${l.bname} · ${l.date}</div></div></div></div>`;}).join("");
+  return appBar("Laboratory Results",null,"dashboard")
+  +`<div style="background:#fff;padding:12px 14px;border-bottom:1px solid #EDE8E3;">
+    <div style="display:flex;justify-content:space-around;margin-bottom:12px;">${[["Total",counts.Total,C.dark],["Low",counts.Low,C.red],["Watch",counts.Watch,C.amber],["Normal",counts.Normal,C.teal]].map(x=>`<div style="text-align:center;"><div style="font-size:20px;font-weight:900;color:${x[2]};">${x[1]}</div><div style="font-size:10px;color:#6B7C93;">${x[0]}</div></div>`).join("")}</div>
+    <div style="display:flex;gap:8px;">${["All","Low","Watch","Normal"].map(f=>`<button class="filter-chip ${_lFilter===f?"on":""}" onclick="setLFilter('${f}')">${f}</button>`).join("")}</div>
+  </div>
+  <div style="overflow-y:auto;padding:14px 14px 20px;">${list.length===0?`<div style="text-align:center;color:#6B7C93;padding-top:40px;">No results found.</div>`:cards}</div>`
+  +bottomNav("labs");};
+
+function setLFilter(f){_lFilter=f;render();}
+
+// ── FRONT-LINE CLINICAL FOLLOW-UP TRACKER ─────────────────────
+pages["followup"]=function(){
+  var od=FUP.filter(f=>f.status==="overdue");
+  var td=FUP.filter(f=>f.status==="today");
+  var up=FUP.filter(f=>f.status==="upcoming");
+  function fuCard(f,c){var bc=typeColor(f.type),bt=typeTint(f.type);return `<div onclick="nav('ben-report',{id:'${f.bid}'})" class="fu-card" style="border-left-color:${c};"><div style="display:flex;align-items:center;gap:10px;"><div class="avt" style="background:${bt};color:${bc};width:44px;height:44px;font-size:13px;">${initials(f.name)}</div><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#1A2B3C;">${f.name}</div><div style="font-size:11px;color:#6B7C93;">${typeLabel(f.type)} · ${f.brgy}</div><div style="font-size:11px;font-weight:700;color:${c};margin-top:2px;">${f.status==="overdue"?"⚠ "+f.days+" days overdue":f.status==="today"?"📅 Due today":"📅 "+f.sched}</div></div>${pill(f.status==="overdue"?"URGENT":f.status==="today"?"TODAY":f.sched,c)}</div></div>`;}
+  return appBar("Follow-Up Tracking",null,"dashboard")
+  +`<div style="background:#fff;padding:12px 16px;border-bottom:1px solid #EDE8E3;display:flex;justify-content:space-around;">
+    <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:#E53935;">${od.length}</div><div style="font-size:10px;color:#6B7C93;">Overdue</div></div>
+    <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:#F57C00;">${td.length}</div><div style="font-size:10px;color:#6B7C93;">Today</div></div>
+    <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:#1565C0;">${up.length}</div><div style="font-size:10px;color:#6B7C93;">Upcoming</div></div>
+  </div>
+  <div style="overflow-y:auto;padding:14px 14px 20px;">
+    ${od.length>0?`<div class="sec-lbl" style="color:#E53935;">OVERDUE VISITS</div>${od.map(f=>fuCard(f,C.red)).join("")}`:""}
+    ${td.length>0?`<div class="sec-lbl" style="color:#F57C00;margin-top:4px;">DUE TODAY</div>${td.map(f=>fuCard(f,C.amber)).join("")}`:""}
+    ${up.length>0?`<div class="sec-lbl" style="color:#1565C0;margin-top:4px;">UPCOMING</div>${up.map(f=>fuCard(f,C.blue)).join("")}`:""}
+  </div>`;};
+
+// ── WHO METRIC CALCULATOR INTERFACE ───────────────────────────
+pages["calculator"]=function(){
+  if(_calResult){
+    var r=_calResult;
+    var zRowsHTML=r.zRows&&r.zRows.length>0?`<div class="card" style="border-left:4px solid #1565C0;">${sectionTitle("Z-Score Analysis (WHO 2006)",C.blue)}`+r.zRows.map(function(row){var pct=Math.max(0,Math.min(100,((row.val+4)/8)*100));return `<div style="margin-bottom:14px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="font-size:11px;font-weight:800;color:${row.col};background:${row.col}20;padding:2px 8px;border-radius:6px;">${row.code}</span><span style="font-size:11px;color:#6B7C93;flex:1;">${row.label}</span><span style="font-size:13px;font-weight:800;color:${row.col};">${row.val} SD</span>${pill(row.st,row.col)}</div><div class="zbar-wrap"><div class="zbar-fill" style="width:${pct}%;background:${row.col};"></div></div><div class="zlabels">${["–4","–3","–2","0","+2","+4"].map(l=>`<span class="zlbl">${l}</span>`).join("")}</div></div>`;}).join("")+`</div>`:"";
+    var flagsHTML=r.flags&&r.flags.length>0?`<div class="card" style="border-left:4px solid ${C.amber};">${sectionTitle("Clinical Flags",C.amber)}`+r.flags.map(f=>`<div style="display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;"><div style="width:8px;height:8px;border-radius:50%;background:#F57C00;flex-shrink:0;margin-top:4px;"></div><span style="font-size:12px;color:#1A2B3C;line-height:1.5;">${f}</span></div>`).join("")+`</div>`:"";
+    var anemiaHTML=r.anemia?`<div class="card" style="border-left:4px solid ${r.anemia.color};">${sectionTitle("Anemia Assessment",r.anemia.color)}<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:28px;">🩸</span><div><div style="font-size:14px;font-weight:800;color:${r.anemia.color};">${r.anemia.label}</div></div></div></div>`:"";
+    return appBar("Assessment Result","WHO-Standard Classification",null,null)
+    +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+      <div style="background:linear-gradient(135deg,${r.color},${r.color}cc);border-radius:18px;padding:20px;margin-bottom:12px;display:flex;align-items:center;gap:14px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;">${r.emoji}</div>
+        <div><div style="color:rgba(255,255,255,0.7);font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:4px;">PRIMARY CLASSIFICATION</div><div style="color:#fff;font-size:26px;font-weight:900;line-height:1;">${r.primary}</div></div>
+      </div>
+      ${r.muacStatus?`<div class="card" style="border-left:4px solid ${r.muacColor};">${sectionTitle("MUAC Assessment",r.muacColor)}<div style="display:flex;align-items:center;gap:12px;"><div style="width:54px;height:54px;border-radius:50%;background:${r.muacColor}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:800;color:${r.muacColor};">${document.getElementById("cal-muac")?document.getElementById("cal-muac").value:"—"} cm</div><div><div style="font-size:16px;font-weight:800;color:${r.muacColor};">${r.muacStatus}</div><div style="font-size:11px;color:#6B7C93;margin-top:2px;">${_calType==="plw"?"Threshold: <21 Severe · 21–22.9 At Risk · ≥23 Normal":"Threshold: <11.5 SAM · 11.5–12.4 MAM · ≥12.5 Normal"}</div></div></div>${r.edemaNote?`<div class="warn-box" style="background:#FFEBEE;border:1px solid #E53935;color:#E53935;margin-top:10px;">⚠ ${r.edemaNote}</div>`:""}</div>`:""}
+      ${zRowsHTML} ${anemiaHTML} ${flagsHTML}
+      <div style="background:#FFF3E0;border:1.5px solid #F57C00;border-radius:16px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;color:#BF360C;margin-bottom:10px;">💊 Recommended Nutriset Product</div>
+        <div style="background:#fff;border-radius:12px;border:1.5px solid #F57C00;padding:14px;"><div style="font-size:15px;font-weight:800;color:#1A2B3C;">${r.product}</div><div style="font-size:13px;font-weight:700;color:#F57C00;margin-top:4px;">${r.dosage}</div>${r.alt?`<div style="font-size:11px;color:#BF360C;margin-top:6px;">Alternative: ${r.alt}</div>`:""}</div>
+      </div>
+      <div style="background:#E0F7FA;border:1.5px solid #00838F;border-radius:16px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;color:#006064;margin-bottom:10px;">🏥 CMAM Protocol</div>
+        ${r.protocol.map((s,i)=>`<div class="proto-step"><div class="step-num"><span>${i+1}</span></div><div class="step-txt">${s}</div></div>`).join("")}
+        <div style="background:rgba(0,131,143,0.15);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;color:#00838F;margin-top:6px;">📅 Follow-up: ${r.followUp}</div>
+      </div>
+      ${r.referral?`<div style="background:#FFEBEE;border:2px solid #E53935;border-radius:14px;padding:16px;margin-bottom:12px;"><div style="font-size:14px;font-weight:800;color:#E53935;margin-bottom:6px;">🚨 REFERRAL REQUIRED</div><div style="font-size:12px;color:#1A2B3C;line-height:1.5;">${r.referralReason}</div></div>`:""}
+      <button class="btn btn-ghost" onclick="clearCal()">↺ New Assessment</button>
+    </div>`;
+  }
+  return appBar("Malnutrition Assessment","WHO-Standard Classification","dashboard")
+  +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+    <div class="g2" style="margin-bottom:14px;">
+      <button onclick="setCalType('child')" class="type-btn" style="border-color:${_calType==="child"?C.red:C.div};background:${_calType==="child"?C.redT:"#fff"};color:${_calType==="child"?C.red:C.muted};font-weight:${_calType==="child"?800:500};">👶 Child Mode</button>
+      <button onclick="setCalType('plw')" class="type-btn" style="border-color:${_calType==="plw"?C.purple:C.div};background:${_calType==="plw"?C.purpleT:"#fff"};color:${_calType==="plw"?C.purple:C.muted};font-weight:${_calType==="plw"?800:500};">🤱 PLW Mode</button>
+    </div>
+    <div class="card">${sectionTitle(_calType==="plw"?"PLW Measurements":"Child Measurements",C.teal)}
+      ${_calType==="child"?`<div class="g2" style="margin-bottom:12px;">
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Age (months) *</div><input id="cal-age" class="inp" type="number" placeholder="e.g. 18"/></div>
+        <div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Sex *</div><div style="display:flex;gap:6px;">
+          <button id="sex-m" onclick="setCalSex('M')" style="flex:1;height:44px;border:2px solid ${_calSex==='M'?C.teal:C.div};background:${_calSex==='M'?C.tealT:'#FDF6F0'};border-radius:10px;cursor:pointer;font-size:12px;color:${_calSex==='M'?C.teal:C.muted};">Male</button>
+          <button id="sex-f" onclick="setCalSex('F')" style="flex:1;height:44px;border:2px solid ${_calSex==='F'?C.teal:C.div};background:${_calSex==='F'?C.tealT:'#FDF6F0'};border-radius:10px;cursor:pointer;font-size:12px;color:${_calSex==='F'?C.teal:C.muted};">Female</button>
+        </div></div>
+      </div>`:""}
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">${_calType==="plw"?"Maternal MUAC (cm) *":"MUAC (cm) *"}</div>
+        <div style="position:relative;"><input id="cal-muac" class="inp" type="number" step="0.1" placeholder="${_calType==='plw'?'e.g. 22.4':'e.g. 11.8'}" oninput="livemuac(this.value)"/><span id="cal-muac-tag" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;display:none;padding:3px 10px;border-radius:20px;"></span></div>
+        <div id="cal-muac-bar" style="height:6px;background:#EDE8E3;border-radius:3px;overflow:hidden;margin-top:8px;display:none;"><div id="cal-muac-fill" style="height:100%;border-radius:3px;transition:width 0.2s;"></div></div>
+      </div>
+      ${_calType==="child"?`<div class="g2" style="margin-bottom:12px;"><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Weight (kg)</div><input id="cal-wt" class="inp" type="number" step="0.1" placeholder="e.g. 7.2"/></div><div><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:5px;">Height (cm)</div><input id="cal-ht" class="inp" type="number" step="0.1" placeholder="e.g. 73.5"/></div></div>`:""}
+      ${_calType==="child"?`<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:#1A2B3C;margin-bottom:6px;">Bilateral Edema</div><div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${[["none","None ✓",C.teal],["plus","+ Plus",C.amber],["plus_plus","++ Plus Plus",C.amber],["plus3","+++ Severe",C.red]].map(x=>`<button class="edema-btn" onclick="setCalEdema('${x[0]}')" style="border-color:${_calEdema===x[0]?x[2]:C.div};background:${_calEdema===x[0]?x[2]+"15":"#FDF6F0"};color:${_calEdema===x[0]?x[2]:C.muted};font-weight:${_calEdema===x[0]?700:500};">${x[1]}</button>`).join("")}
+      </div></div>`:""}
+    </div>
+    <div id="cal-err" style="display:none;background:#FFEBEE;border:1px solid #E53935;border-radius:10px;padding:10px 14px;color:#E53935;font-size:13px;margin-bottom:12px;"></div>
+    <button class="btn btn-red" onclick="doCompute()">🧮 COMPUTE MALNUTRITION STATUS</button>
+  </div>`;
+};
+
+function setCalSex(s){_calSex=s;render();}
+function setCalEdema(e){_calEdema=e;render();}
+function setCalApp(a){_calApp=a;render();}
+function clearCal(){_calResult=null;render();}
+function livemuac(v){
+  var mn=parseFloat(v);var tag=document.getElementById("cal-muac-tag");var fill=document.getElementById("cal-muac-fill");var bar=document.getElementById("cal-muac-bar");
+  if(!tag||isNaN(mn)||!v)return;
+  var isPlw=_calType==="plw";
+  var c=mn<(isPlw?21:11.5)?C.red:mn<(isPlw?23:12.5)?C.amber:C.teal;
+  var l=mn<(isPlw?21:11.5)?(isPlw?"SEVERE":"SAM"):mn<(isPlw?23:12.5)?(isPlw?"AT RISK":"MAM"):"NORMAL";
+  tag.style.display="inline-block";tag.style.background=c+"22";tag.style.color=c;tag.textContent=l;
+  if(bar){bar.style.display="block";}
+  if(fill){var min=isPlw?18:9,max=isPlw?27:15;var pct=((mn-min)/(max-min))*100;if(pct<0)pct=0;if(pct>100)pct=100;fill.style.width=pct+"%";fill.style.background=c;}
+}
+function doCompute(){
+  var err=document.getElementById("cal-err");
+  var muac=parseFloat(document.getElementById("cal-muac").value);
+  var weight=parseFloat(document.getElementById("cal-wt")?.value)||null;
+  var age=parseInt(document.getElementById("cal-age")?.value)||null;
+  if(err)err.style.display="none";
+  if(!muac&&!weight){if(err){err.style.display="block";err.textContent="⚠ Please enter at least MUAC or Weight.";}return;}
+  _calResult=calcMal({type:_calType,muac:muac,weight:weight,height:null,age:age,sex:_calSex,edema:_calEdema,appetite:_calApp,hgb:null});
+  render();
+}
+
+// ── SYNC INFRASTRUCTURE AND LOGISTICS SYSTEM ──────────────────
+pages["sync"]=function(){
+  var syncing=_syncing,synced=_synced;
+  return appBar("Device Sync Health",null,"dashboard")
+  +`<div style="overflow-y:auto;padding:14px 14px 20px;">
+    <div style="background:linear-gradient(135deg,${synced?"#006064":"#00838F"},${synced?"#00838F":"#26C6DA"});border-radius:20px;padding:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="color:rgba(255,255,255,0.7);font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:4px;">SYNC STATUS</div><div style="color:#fff;font-size:22px;font-weight:800;">${syncing?"Syncing...":synced?"All Synced ✓":"Connected"}</div><div style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px;">${syncing?"Uploading records...":synced?"142 records uploaded":"All systems operational"}</div></div>
+      <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:28px;">${syncing?"⏳":synced?"✅":"📡"}</div>
+    </div>
+    <div class="card">${sectionTitle("Sync Overview",C.teal)}
+      <div style="display:flex;justify-content:space-around;margin-bottom:16px;">
+        <div style="text-align:center;"><div style="font-size:28px;font-weight:900;color:#F57C00;">${synced?"0":"3"}</div><div style="font-size:11px;color:#6B7C93;">Pending</div></div>
+        <div style="text-align:center;"><div style="font-size:28px;font-weight:900;color:#E53935;">0</div><div style="font-size:11px;color:#6B7C93;">Failed</div></div>
+        <div style="text-align:center;"><div style="font-size:28px;font-weight:900;color:#00838F;">${synced?"142":"139"}</div><div style="font-size:11px;color:#6B7C93;">Synced</div></div>
+      </div>
+      <div style="height:8px;background:#EDE8E3;border-radius:4px;overflow:hidden;margin-bottom:6px;"><div id="sync-bar" style="height:100%;background:#00838F;border-radius:4px;width:${synced?"100":syncing?"70":"84"}%;transition:width 0.5s;"></div></div>
+    </div>
+    <button class="btn btn-teal" id="sync-btn" onclick="doSync();" style="margin-bottom:10px;">${syncing?"⏳ Syncing...":synced?"✅ Sync Complete":"⚡ SYNC NOW"}</button>
+  </div>`+bottomNav("sync");};
+
+function doSync(){
+  if(_syncing)return;
+  _syncing=true;_synced=false;render();
+  db.collection("syncLogs").add({
+    at: firebase.firestore.FieldValue.serverTimestamp(),
+    by: (_currentUser&&_currentUser.email)||"unknown",
+    beneficiaryCount: BENS.length,
+    followupCount: FUP.length
+  }).catch(function(e){console.error("Sync log failed:",e);}).finally(function(){
+    _syncing=false;_synced=true;render();
+  });
+}
+
+// ── PROGRAM INITIALIZATION ROUTINES ───────────────────────────
+document.getElementById("app").innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#00838F,#26C6DA);"><div style="color:#fff;font-size:14px;font-weight:700;">Loading NutriTrack...</div></div>`;
+auth.onAuthStateChanged(function(user){
+  if(user){
+    _currentUser=user;
+    _currentRole=(user.email||"").toLowerCase().indexOf("admin")>=0?"admin":"bhw";
+    startFirestoreSync(function(){
+      nav(_currentRole==="admin"?"ncc-dashboard":"dashboard");
+    });
+  } else {
+    nav("login");
+  }
+});
+</script>
+</body>
+</html>
